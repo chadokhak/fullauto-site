@@ -15,6 +15,9 @@
 - [질문하기](https://fullauto.kr/ask.html): 관리자에게 비공개로 질문 남기기
 - [차트 강의](https://fullauto.kr/lecture.html): 차트독학의 차트 강의와 실전매매 영상
 - [사용 후기](https://fullauto.kr/review.html): 사용자 후기
+- [도구](https://fullauto.kr/tools.html): 코인 선물 수수료 계산기, 청산가·손절가 계산기
+- [차트 퀴즈](https://fullauto.kr/quiz.html): 실제 1시간봉 차트로 푸는 롱·숏·관망 퀴즈
+- [풀오토 따라가 보기](https://fullauto.kr/replay.html): 풀오토의 진입·정리 자리를 한 봉씩 재생
 
 ## 안내
 - 풀오토는 매매 보조 도구이며 수익을 보장하지 않습니다. 투자 판단과 결과는 사용자 본인에게 있습니다.
