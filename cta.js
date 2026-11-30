@@ -10,7 +10,7 @@ if(!/^\/(ask|download|404)(\.html)?$/.test(p)){
 var b=document.createElement('div');b.className='fa-bar';b.innerHTML='<a class="o" href="'+TG+'" target="_blank" rel="noopener">텔레그램 1:1 문의</a><a href="'+KK+'" target="_blank" rel="noopener">카카오톡 1:1 문의</a>';document.body.appendChild(b)}
 if(/^\/faq(\.html)?$/.test(p)){
 var q=document.querySelectorAll('main .qa');
-if(q.length>4){q[3].insertAdjacentElement('afterend',box('찾는 답이 없으신가요?','궁금한 점은 편하게 물어보세요.<br>승인부터 사용까지 1:1로 직접 안내합니다.'))}
+if(q.length){var tb=box('찾는 답이 없으신가요?','궁금한 점은 편하게 물어보세요.<br>승인부터 사용까지 1:1로 직접 안내합니다.');tb.style.marginTop='0';q[0].insertAdjacentElement('beforebegin',tb)}
 if(q.length){q[q.length-1].insertAdjacentElement('afterend',box('더 궁금한 점이 있으신가요?','1:1로 물어보시면 바로 답변드립니다.<br>가입 없이 비공개로 질문하실 수도 있습니다.'))}}
 var L=[['/lecture1.html','제 1장','지지선 · 저항선 긋는 법'],['/lecture3.html','제 3장','쌍바닥 잡는 법'],['/lecture5.html','제 5장','추세 매매 하는 법'],['/lecture-stoploss.html','실전매매','코인 손절 자리 잡는 법'],['/lecture-profit.html','실전매매','수익 중이다가 손절되던 이유'],['/lecture-prob.html','실전매매','오를 확률이 높은 이유 3가지'],['/lecture-zones.html','실전매매','하락장 꼭 확인해야 할 두 자리']];
 var cur=-1;L.forEach(function(x,i){if(p===x[0].replace('.html','')||p===x[0])cur=i});
