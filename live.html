@@ -352,7 +352,14 @@ function calcBox(p,B,atrRef){ // 박스: 봉 몸통이 좁은 폭 안에 24봉 �
   p.bxd=[];var n=B.length,e=n-1,lim=atrRef*5;
   while(e>=24&&p.bxd.length<12){
     var hi=-Infinity,lo=Infinity,s0=e;for(var i=e;i>=0;i--){var t=Math.max(B[i].open,B[i].close),b=Math.min(B[i].open,B[i].close),nh=Math.max(hi,t),nl=Math.min(lo,b);if(nh-nl>lim)break;hi=nh;lo=nl;s0=i}
-    if(e-s0+1>=24){p.bxd.push({t0:B[s0].time,t1:B[e].time,hi:hi,lo:lo,tx:'박스 '+px(lo)+' ~ '+px(hi)});e=s0-1}else e--;
+    var ok=e-s0+1>=24;
+    if(ok){ // 진짜 옆으로 간 구간만: 앞 절반과 뒤 절반의 평균이 비슷하고(한쪽으로 흘러내린 구간 제외), 위 · 아래 끝을 번갈아 세 번 넘게 오간 구간
+      var h=hi-lo,md=Math.floor((s0+e)/2),m1=0,m2=0,st=0,alt=0,j;for(j=s0;j<=md;j++)m1+=B[j].close;for(j=md+1;j<=e;j++)m2+=B[j].close;m1/=(md-s0+1);m2/=(e-md);
+      if(!(h>0)||Math.abs(m2-m1)/h>0.28)ok=false;
+      for(j=s0;j<=e&&ok;j++){var tp=Math.max(B[j].open,B[j].close),bt=Math.min(B[j].open,B[j].close),z=tp>=hi-h*0.25?1:(bt<=lo+h*0.25?-1:0);if(z&&z!==st){if(st)alt++;st=z}}
+      if(alt<3)ok=false;
+    }
+    if(ok){p.bxd.push({t0:B[s0].time,t1:B[e].time,hi:hi,lo:lo,tx:'박스 '+px(lo)+' ~ '+px(hi)});e=s0-1}else e--;
   }
 }
 function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그림 → 차트를 끌거나 늘려도 봉과 한 몸으로 움직임
