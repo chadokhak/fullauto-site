@@ -287,8 +287,22 @@ function mkPane(t){
   // 차트를 한 번 잡으면 자동 맞춤을 풀어 위아래·좌우로 자유롭게 움직임. '자동 맞춤'을 누르면 다시 따라감
   function free(){if(p.free)return;p.free=true;ch.priceScale('right').applyOptions({autoScale:false});p.au.hidden=false}
   w.lastChild.addEventListener('pointerdown',free);
-  p.au.onclick=function(){p.free=false;p.au.hidden=true;ch.priceScale('right').applyOptions({autoScale:true});ch.timeScale().scrollToRealTime()};
+  // 오른쪽 가격 눈금 위에서 휠을 돌리면 차트가 위아래로 늘어나고 줄어듦 (마우스가 있는 가격을 중심으로)
+  w.addEventListener('wheel',function(e){
+    var r=w.getBoundingClientRect(),aw=0,th=0;try{aw=ch.priceScale('right').width();th=ch.timeScale().height()}catch(x){}
+    if(!(aw>0)||e.clientX<r.right-aw)return;e.preventDefault();e.stopPropagation();
+    var Hh=r.height-th,y=e.clientY-r.top,top,bot;if(!(Hh>50))return;
+    if(p.mr){var sp=(p.mr[1]-p.mr[0])/0.8;bot=p.mr[0]-sp*0.1;top=p.mr[1]+sp*0.1}else{top=p.cs.coordinateToPrice(0);bot=p.cs.coordinateToPrice(Hh)}
+    if(top===null||bot===null||!(top>bot))return;
+    var c=top-(top-bot)*Math.max(0,Math.min(1,y/Hh)),f=Math.exp(Math.max(-120,Math.min(120,e.deltaY))*0.0022),nt=c+(top-c)*f,nb=c-(c-bot)*f,ns=nt-nb;
+    if(!(ns>0)||ns<c*0.0005||ns>c*5)return;
+    p.mr=[nb+ns*0.1,nt-ns*0.1];p.free=true;p.au.hidden=false;ch.priceScale('right').applyOptions({autoScale:true});
+    clearTimeout(p.mt);p.mt=setTimeout(function(){ch.priceScale('right').applyOptions({autoScale:false});p.mr=null},220);
+  },{passive:false,capture:true});
+  p.au.onclick=function(){clearTimeout(p.mt);p.mr=null;p.free=false;p.au.hidden=true;ch.priceScale('right').applyOptions({autoScale:true});ch.timeScale().scrollToRealTime()};
   p.cs=ch.addCandlestickSeries({upColor:'#2ebd85',downColor:'#f6465d',borderUpColor:'#2ebd85',borderDownColor:'#f6465d',wickUpColor:'#2ebd85',wickDownColor:'#f6465d'});
+  p.cs.applyOptions({autoscaleInfoProvider:function(orig){return p.mr?{priceRange:{minValue:p.mr[0],maxValue:p.mr[1]}}:orig()}});
+  ch.priceScale('right').applyOptions({scaleMargins:{top:0.1,bottom:0.1}});
   p.vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'v'});
   ch.priceScale('v').applyOptions({scaleMargins:{top:0.84,bottom:0}});
   ch.subscribeCrosshairMove(function(m){var b=m&&m.seriesData&&m.seriesData.get(p.cs);if(b)ohlc(b,p);else{var q=panes[0];if(q&&q.bars.length)ohlc(q.bars[q.bars.length-1],q)}});
@@ -484,6 +498,7 @@ function start(){
   timers.push(setInterval(function(){ // 봉 자료를 1분마다 거래소 값으로 다시 맞춤 (거래량 포함)
     var g=gen;panes.forEach(function(p){var t=p.tf;get('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'USDT&interval='+t+'&limit=3').then(function(a){if(g!==gen||t!==p.tf||panes.indexOf(p)<0)return;a.map(toBar).forEach(function(b){upBar(p,b)})}).catch(function(){})})},60000));
 }
+window.lvPanes=function(){return panes};
 function boot(){
   if(!window.LightweightCharts){$('lvCharts').innerHTML='<p class="lve">차트를 불러오지 못했습니다. 새로 고침해 주세요</p>';return}
   sndBtn();drBtn();
