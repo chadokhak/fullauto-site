@@ -314,9 +314,10 @@ function drawMarks(){
 }
 
 // 큰 체결: 같은 거래소·같은 방향으로 잇달아 들어온 체결을 0.25초 단위로 묶어 한 건으로 봄
-var buf={};
+var buf={},warm=0;
 function fill(ex,buy,p,q,t){
   if(ex==='BN')tick(p);
+  if(Date.now()<warm)return; // 연결 직후 한꺼번에 들어오는 지난 체결은 세지 않음
   var k=ex+(buy?'b':'s'),b=buf[k];if(!b){b=buf[k]={v:0,q:0,t:t};var g=gen;setTimeout(function(){delete buf[k];if(g===gen&&b.v>=th)big(ex,buy,b.v,b.q?b.v/b.q:p,b.t)},250)}
   b.v+=p*q;b.q+=q;
 }
@@ -338,7 +339,7 @@ function sock(url,sub,onmsg,ping){
   function open(){
     if(g!==gen)return;try{ws=new WebSocket(url)}catch(e){return}
     socks.push(ws);
-    ws.onopen=function(){if(sub)sub.forEach(function(s){ws.send(JSON.stringify(s))});if(ping)pt=setInterval(function(){try{ws.send(ping)}catch(e){}},20000)};
+    ws.onopen=function(){warm=Math.max(warm,Date.now()+1500);if(sub)sub.forEach(function(s){ws.send(JSON.stringify(s))});if(ping)pt=setInterval(function(){try{ws.send(ping)}catch(e){}},20000)};
     ws.onmessage=function(m){if(g!==gen||typeof m.data!=='string'||m.data==='pong')return;var d;try{d=JSON.parse(m.data)}catch(e){return}try{onmsg(d)}catch(e){}};
     ws.onclose=function(){clearInterval(pt);if(!dead&&g===gen)setTimeout(open,3000)};
     ws.onerror=function(){try{ws.close()}catch(e){}};
