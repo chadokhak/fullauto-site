@@ -346,7 +346,8 @@ function autoDraw(p){
       var sl=(b.v-a.v)/(b.i-a.i),ok=true;for(var j=a.i+1;j<n;j++){var lv=a.v+sl*(j-a.i);if(hi?B[j].close>lv+atr*0.5:B[j].close<lv-atr*0.5){ok=false;break}}
       if(!ok)continue;var end=a.v+sl*(n-a.i);if(Math.abs(end-last)>atr*8)continue;
       var ls=p.chart.addLineSeries({color:'#ff7a1a',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null}});
-      ls.setData([{time:B[a.i].time,value:a.v},{time:p.bars[p.bars.length-1].time,value:end}]);p.tl.push(ls);return;
+      var sec=tfSec(p.tf),lt=p.bars[p.bars.length-1].time,EXT=40; // 추세선은 마지막 봉에서 40봉 앞까지 길게 이어 그음
+      ls.setData([{time:B[a.i].time,value:a.v},{time:lt,value:end},{time:lt+EXT*sec,value:a.v+sl*(n+EXT-a.i)}]);p.tl.push(ls);return;
     }
   }
   trend(false);trend(true);
