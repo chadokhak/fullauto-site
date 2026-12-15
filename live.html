@@ -322,7 +322,7 @@ function vbar(b){return {time:b.time,value:b.v,color:b.close>=b.open?'#2ebd8555'
 function setDec(p,v){var d=v>=1000?1:(v>=10?2:(v>=1?3:4));p.cs.applyOptions({priceFormat:{type:'price',precision:d,minMove:Math.pow(10,-d)}})}
 function loadBars(p){
   var g=gen,s=sym,t=p.tf;
-  get('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'USDT&interval='+t+'&limit='+(split?300:600)).then(function(a){
+  get('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'USDT&interval='+t+'&limit='+(split?600:1200)).then(function(a){
     if(g!==gen||t!==p.tf||panes.indexOf(p)<0)return;p.bars=a.map(toBar);if(p.bars.length)setDec(p,p.bars[p.bars.length-1].close);p.cs.setData(p.bars);p.vs.setData(p.bars.map(vbar));autoDraw(p);p.chart.timeScale().scrollToRealTime();if(p===panes[0]&&p.bars.length)ohlc(p.bars[p.bars.length-1],p);
   }).catch(function(){});
 }
@@ -348,11 +348,11 @@ function calcVP(p){ // 매물대: 최근 300봉의 거래량을 가격대별로 
   var mx=0,mk=0;for(k=0;k<N;k++){if(bu[k]+se[k]>mx){mx=bu[k]+se[k];mk=k}}if(!(mx>0))return null;
   p.vpd={lo:lo,st:st,N:N,bu:bu,se:se,mx:mx,mk:mk};return lo+(mk+0.5)*st;
 }
-function calcBox(p,B,atrRef){ // 박스: 봉 몸통이 좁은 폭 안에 18봉 넘게 머문 구간 (최근 것부터 최대 3개)
-  p.bxd=[];var n=B.length,e=n-1,lim=atrRef*3.2;
-  while(e>=18&&p.bxd.length<3){
+function calcBox(p,B,atrRef){ // 박스: 봉 몸통이 좁은 폭 안에 24봉 넘게 머문 구간 (지난 구간까지 최대 12개)
+  p.bxd=[];var n=B.length,e=n-1,lim=atrRef*5;
+  while(e>=24&&p.bxd.length<12){
     var hi=-Infinity,lo=Infinity,s0=e;for(var i=e;i>=0;i--){var t=Math.max(B[i].open,B[i].close),b=Math.min(B[i].open,B[i].close),nh=Math.max(hi,t),nl=Math.min(lo,b);if(nh-nl>lim)break;hi=nh;lo=nl;s0=i}
-    if(e-s0+1>=18){p.bxd.push({t0:B[s0].time,t1:B[e].time,hi:hi,lo:lo,tx:'박스 '+px(lo)+' ~ '+px(hi)});e=s0-1}else e--;
+    if(e-s0+1>=24){p.bxd.push({t0:B[s0].time,t1:B[e].time,hi:hi,lo:lo,tx:'박스 '+px(lo)+' ~ '+px(hi)});e=s0-1}else e--;
   }
 }
 function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그림 → 차트를 끌거나 늘려도 봉과 한 몸으로 움직임
@@ -372,9 +372,9 @@ function pivots(B,k,hi){var o=[],n=B.length;for(var i=k;i<n-k;i++){var v=hi?B[i]
 function autoDraw(p){autoDraw0(p);if(p.prim&&p.prim.req)p.prim.req()}
 function autoDraw0(p){
   if(panes.indexOf(p)<0)return;clearDraw(p);var poc=calcVP(p);if(poc)p.pl.push(p.cs.createPriceLine({price:poc,color:'#b28cff',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'매물대 '+px(poc)}));if(!drawOn)return;
-  var B=p.bars.slice(0,-1).slice(-300),n=B.length;if(n<60)return; // 마감한 봉만 사용
+  var A=p.bars.slice(0,-1),B=A.slice(-300),n=B.length;if(n<60)return; // 마감한 봉만 사용 (A: 받아 둔 전체, B: 최근 300봉)
   var last=p.bars[p.bars.length-1].close,atr=0,i;for(i=n-14;i<n;i++)atr+=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));atr/=14;if(!(atr>0))return;
-  var trs=[];for(i=1;i<n;i++)trs.push(Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close)));trs.sort(function(a,b){return a-b});calcBox(p,B,trs[Math.floor(trs.length/2)]||atr);
+  var trs=[];for(i=1;i<n;i++)trs.push(Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close)));trs.sort(function(a,b){return a-b});calcBox(p,A,trs[Math.floor(trs.length/2)]||atr);
   // 지지 · 저항: 꺾인 자리(고점 · 저점)가 여러 번 겹친 가격대
   var pv=pivots(B,5,true).concat(pivots(B,5,false)),tol=atr*0.6,cl=[],c=null,lo=null,hi2=null;
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
@@ -386,15 +386,19 @@ function autoDraw0(p){
   pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}))});
   pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}))});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
-  function trend(hi){
-    var P=pivots(B,7,hi);if(P.length<2)return;var b=P[P.length-1];
-    for(var q=P.length-2;q>=Math.max(0,P.length-7);q--){var a=P[q];if(b.i-a.i<10)continue;if(hi?!(a.v>b.v):!(a.v<b.v))continue;
-      var sl=(b.v-a.v)/(b.i-a.i),ok=true;for(var j=a.i+1;j<n;j++){var lv=a.v+sl*(j-a.i);if(hi?B[j].close>lv+atr*0.5:B[j].close<lv-atr*0.5){ok=false;break}}
-      if(!ok)continue;var end=a.v+sl*(n-a.i);if(Math.abs(end-last)>atr*8)continue;
-      var ls=p.chart.addLineSeries({color:'#ff7a1a',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null}});
-      var sec=tfSec(p.tf),lt=p.bars[p.bars.length-1].time,EXT=40; // 추세선은 마지막 봉에서 40봉 앞까지 길게 이어 그음
-      var pts=[{time:B[a.i].time,value:a.v}];for(var e2=0;e2<=EXT;e2++)pts.push({time:lt+e2*sec,value:a.v+sl*(n+e2-a.i)}); // 앞쪽 봉 자리마다 점을 찍어야 선이 꺾이지 않고 곧게 이어짐
-      ls.setData(pts);p.tl.push(ls);return;
+  function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
+    var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
+    for(var bi=P.length-1;bi>=1&&got.length<4;bi--){var b=P[bi];
+      for(var q=bi-1;q>=Math.max(0,bi-6);q--){var a=P[q];if(b.i-a.i<10)continue;if(hi?!(a.v>b.v):!(a.v<b.v))continue;
+        if(got.some(function(g){return a.i<g.e&&b.i>g.s}))break;
+        var sl=(b.v-a.v)/(b.i-a.i),ok=true,j,end=m;for(j=a.i+1;j<=b.i;j++){var lv=a.v+sl*(j-a.i);if(hi?A[j].close>lv+atr*0.5:A[j].close<lv-atr*0.5){ok=false;break}}
+        if(!ok)continue;for(j=b.i+1;j<m;j++){var l2=a.v+sl*(j-a.i);if(hi?A[j].close>l2+atr*0.5:A[j].close<l2-atr*0.5){end=j;break}}
+        if(end-a.i<30)continue;var live=end===m;if(live&&Math.abs(a.v+sl*(m-a.i)-last)>atr*8)continue;
+        var pts=[],z;for(z=a.i;z<Math.min(end+1,m);z++)pts.push({time:A[z].time,value:a.v+sl*(z-a.i)});
+        if(live){var lt=p.bars[p.bars.length-1].time;for(z=0;z<=40;z++)pts.push({time:lt+z*sec,value:a.v+sl*(m+z-a.i)})}
+        var ls=p.chart.addLineSeries({color:live?'#ff7a1a':'#ff7a1a99',lineWidth:live?2:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null}});
+        ls.setData(pts);p.tl.push(ls);got.push({s:a.i,e:end});break;
+      }
     }
   }
   trend(false);trend(true);
