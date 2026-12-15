@@ -331,11 +331,13 @@ function autoDraw(p){
   var B=p.bars.slice(0,-1).slice(-300),n=B.length;if(n<60)return; // 마감한 봉만 사용
   var last=p.bars[p.bars.length-1].close,atr=0,i;for(i=n-14;i<n;i++)atr+=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));atr/=14;if(!(atr>0))return;
   // 지지 · 저항: 꺾인 자리(고점 · 저점)가 여러 번 겹친 가격대
-  var pv=pivots(B,5,true).concat(pivots(B,5,false)).sort(function(a,b){return a.v-b.v}),tol=atr*0.6,cl=[],c=null;
+  var pv=pivots(B,5,true).concat(pivots(B,5,false)),tol=atr*0.6,cl=[],c=null,lo=null,hi2=null;
+  for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
+  pv.push(lo,hi2);pv.sort(function(a,b){return a.v-b.v});
   pv.forEach(function(x){if(c&&x.v-c.max<=tol){c.sum+=x.v;c.n++;c.max=x.v;c.li=Math.max(c.li,x.i)}else{c={sum:x.v,n:1,max:x.v,li:x.i};cl.push(c)}});
   cl.forEach(function(x){x.v=x.sum/x.n;x.sc=x.n+(x.li>n-80?1:0)});
-  cl=cl.filter(function(x){return x.n>=2||x.li>n-40});
-  function pick(up){return cl.filter(function(x){return up?x.v>last+atr*0.3:x.v<last-atr*0.3}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).slice(0,3)}
+  var dl=(day&&day.s===sym)?[day.h,day.l,day.o]:[];
+  function pick(up){var o=[];cl.filter(function(x){return up?x.v>last+atr*0.3:x.v<last-atr*0.3}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9})||dl.some(function(d){return Math.abs(d-x.v)<atr*0.25}))return;o.push(x)});return o} // 가까운 순으로 3개, 서로 너무 붙은 선과 전일 고가 · 저가에 겹치는 선은 뺌
   pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'저항 '+px(x.v)}))});
   pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'지지 '+px(x.v)}))});
   if(day&&day.s===sym){[['전일 고가',day.h],['전일 저가',day.l],['오늘 시가',day.o]].forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x[1],color:'#d8d4cd',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:x[0]+' '+px(x[1])}))})}
