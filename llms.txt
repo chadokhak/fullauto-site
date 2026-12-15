@@ -16,7 +16,7 @@
 - [차트 강의](https://fullauto.kr/lecture.html): 차트독학의 차트 강의와 실전매매 영상
 - [사용 후기](https://fullauto.kr/review.html): 사용자 후기
 - [도구](https://fullauto.kr/tools.html): 코인 선물 수수료 계산기, 청산가·손절가 계산기
-- [실시간 차트](https://fullauto.kr/live.html): 비트코인 실시간 차트, 대형 거래소 선물의 큰 체결(고래 체결), 실시간 청산, 펀딩비, 미결제약정, 상승률 순위
+- [실시간 차트](https://fullauto.kr/live.html): 비트코인·이더리움·리플·솔라나 실시간 롱숏 비율, 고래 체결량(대형 거래소 선물의 큰 체결), 실시간 청산 현황, 매물대, 지지·저항 자동 작도, 펀딩비, 미결제약정, 공포 탐욕 지수를 무료로 보는 실시간 차트
 - [차트 퀴즈](https://fullauto.kr/quiz.html): 실제 1시간봉 차트로 푸는 롱·숏·관망 퀴즈
 - [풀오토 따라가 보기](https://fullauto.kr/replay.html): 풀오토의 진입·정리 자리를 한 봉씩 재생
 
