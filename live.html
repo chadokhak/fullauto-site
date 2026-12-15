@@ -362,7 +362,8 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
       c.fillStyle=on?'rgba(246,70,93,.62)':'rgba(246,70,93,.24)';c.fillRect((W-ws)*hr,top*vr,ws*hr,h*vr);c.fillStyle=on?'rgba(46,189,133,.62)':'rgba(46,189,133,.24)';c.fillRect((W-ws-wb)*hr,top*vr,wb*hr,h*vr)}}
     p.bxd.forEach(function(x){var x0=ts.timeToCoordinate(x.t0),x1=ts.timeToCoordinate(x.t1),ya=p.cs.priceToCoordinate(x.hi),yb=p.cs.priceToCoordinate(x.lo);if(x0===null||x1===null||ya===null||yb===null)return;
       c.fillStyle='rgba(255,122,26,.10)';c.fillRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);
-      c.font='800 '+Math.round(15*vr)+"px 'Pretendard','Malgun Gothic',sans-serif";c.textBaseline='bottom';c.lineWidth=3*hr;c.strokeStyle='rgba(0,0,0,.85)';c.strokeText(x.tx,(x0+4)*hr,(ya-5)*vr);c.fillStyle='#ffb07a';c.fillText(x.tx,(x0+4)*hr,(ya-5)*vr)});
+      c.font='800 '+Math.round(15*vr)+"px 'Pretendard','Malgun Gothic',sans-serif";c.textBaseline='bottom';c.lineWidth=3*hr;c.strokeStyle='rgba(0,0,0,.85)';var tx=x.tx,bw=(x1-x0-4)*hr;if(c.measureText(tx).width>bw)tx='박스';if(c.measureText(tx).width>bw)return; // 박스가 좁게 보일 때는 글자가 옆 박스와 겹치지 않게 줄이거나 숨김
+      c.strokeText(tx,(x0+4)*hr,(ya-5)*vr);c.fillStyle='#ffb07a';c.fillText(tx,(x0+4)*hr,(ya-5)*vr)});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view]}};
   try{p.cs.attachPrimitive(prim)}catch(e){}return prim;
