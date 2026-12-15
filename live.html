@@ -249,7 +249,7 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 <div><span>공포 · 탐욕 지수</span><b id="sFgV">-</b><i id="sFg"></i></div>
 </div>
 <div class="lvls"><div class="lsb" id="ls1"><div class="lsh"><b class="up">롱 -</b><span>[ 비트코인 ] 롱 · 숏 비중 · 전체 계정</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 계정 수 기준</p></div><div class="lsb" id="ls2"><div class="lsh"><b class="up">롱 -</b><span>상위 트레이더 포지션</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 상위 계정의 포지션 크기 기준</p></div></div>
-<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 가로선 · 저항</em><em><i style="background:#2ebd85"></i>초록 가로선 · 지지</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
+<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 가로선 · 저항</em><em><i style="background:#2ebd85"></i>초록 가로선 · 지지</em><em>닿은 횟수가 많을수록 굵은 선</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
 <div class="lvs"><div class="lvtab" id="lvTab"><button class="on" data-t="tr">큰 체결</button><button data-t="lq">청산</button></div>
 <div class="lvth" id="lvTh"></div>
 <div class="lvl" id="lvTr"><p class="lve">큰 체결을 기다리는 중입니다</p></div><div class="lvl" id="lvLq" hidden><p class="lve">청산을 기다리는 중입니다</p></div></div></div>
@@ -375,6 +375,7 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view]}};
   try{p.cs.attachPrimitive(prim)}catch(e){}return prim;
 }
+function lw(n){return n>=5?4:(n>=3?3:(n>=2?2:1))} // 닿은 횟수가 많을수록 굵게: 1회 가늘게, 2회, 3~4회, 5회 이상 가장 굵게
 function clearDraw(p){p.bxd=[];p.vpd=null;p.pl.forEach(function(l){try{p.cs.removePriceLine(l)}catch(e){}});p.pl=[];p.tl.forEach(function(x){try{p.chart.removeSeries(x)}catch(e){}});p.tl=[]}
 function pivots(B,k,hi){var o=[],n=B.length;for(var i=k;i<n-k;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=i+k;j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v})}return o}
 function autoDraw(p){autoDraw0(p);if(p.prim&&p.prim.req)p.prim.req()}
@@ -391,8 +392,8 @@ function autoDraw0(p){
   cl.forEach(function(x){x.v=x.sum/x.n;x.sc=x.n+(x.li>n-80?1:0)});
   var dl=[];
   function pick(up){var o=[];cl.filter(function(x){return up?x.v>last+atr*0.3:x.v<last-atr*0.3}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9})||dl.some(function(d){return Math.abs(d-x.v)<atr*0.25}))return;o.push(x)});return o} // 가까운 순으로 3개, 서로 너무 붙은 선과 전일 고가 · 저가에 겹치는 선은 뺌
-  pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}))});
-  pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}))});
+  pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}))});
+  pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}))});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
     var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
