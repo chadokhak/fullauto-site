@@ -248,7 +248,7 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 <div><span>미결제약정 24시간</span><b id="sOi">-</b><i id="sOiV"></i></div>
 <div><span>롱 · 숏 계정 · 바이낸스</span><b id="sLs">-</b><i id="sFg"></i></div>
 </div>
-<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn">점선은 자동으로 그은 지지 · 저항선이고 주황 선은 추세선입니다 · 큰 체결은 공이 날아와 체결 가격에 꽂힙니다<a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
+<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn">가로선은 자동으로 그은 지지 · 저항과 전일 고가 · 저가이고 주황 선은 추세선입니다 · 큰 체결은 공이 날아와 체결 가격에 꽂힙니다<a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
 <div class="lvs"><div class="lvtab" id="lvTab"><button class="on" data-t="tr">큰 체결</button><button data-t="lq">청산</button></div>
 <div class="lvth" id="lvTh"></div>
 <div class="lvl" id="lvTr"><p class="lve">큰 체결을 기다리는 중입니다</p></div><div class="lvl" id="lvLq" hidden><p class="lve">청산을 기다리는 중입니다</p></div></div></div>
@@ -264,7 +264,7 @@ var TF=[['1m','1분',60],['5m','5분',300],['15m','15분',900],['1h','1시간',3
 var TH=[[100000,'10만'],[300000,'30만'],[500000,'50만'],[1000000,'100만']];
 var EXN={BN:'바이낸스',OK:'OKX',BB:'바이비트',BG:'비트겟'};
 var sym='BTC',tf='15m',th=300000,KST=32400,gen=0,socks=[],timers=[];
-var panes=[],split=false,drawOn=true,snd=false,actx=null,sndAt=0,marks=[],net=0,liqL=0,liqS=0,trN=0,MARK_MS=5000,MARK_MAX=3,SPLIT=['5m','15m','1h','4h'];
+var panes=[],split=false,drawOn=true,day=null,snd=false,actx=null,sndAt=0,marks=[],net=0,liqL=0,liqS=0,trN=0,MARK_MS=5000,MARK_MAX=3,SPLIT=['5m','15m','1h','4h'];
 try{snd=localStorage.getItem('lvSnd')==='1';drawOn=localStorage.getItem('lvDraw')!=='0'}catch(e){}
 function tfSec(t){for(var i=0;i<TF.length;i++)if(TF[i][0]===t)return TF[i][2];return 900}
 function tfNm(t){for(var i=0;i<TF.length;i++)if(TF[i][0]===t)return TF[i][1];return t}
@@ -336,8 +336,9 @@ function autoDraw(p){
   cl.forEach(function(x){x.v=x.sum/x.n;x.sc=x.n+(x.li>n-80?1:0)});
   cl=cl.filter(function(x){return x.n>=2||x.li>n-40});
   function pick(up){return cl.filter(function(x){return up?x.v>last+atr*0.3:x.v<last-atr*0.3}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).slice(0,3)}
-  pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465dcc',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'저항'}))});
-  pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85cc',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'지지'}))});
+  pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'저항 '+px(x.v)}))});
+  pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'지지 '+px(x.v)}))});
+  if(day&&day.s===sym){[['전일 고가',day.h],['전일 저가',day.l],['오늘 시가',day.o]].forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x[1],color:'#d8d4cd',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:x[0]+' '+px(x[1])}))})}
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){
     var P=pivots(B,7,hi);if(P.length<2)return;var b=P[P.length-1];
@@ -350,8 +351,9 @@ function autoDraw(p){
   }
   trend(false);trend(true);
 }
+function loadDay(){var g=gen,s=sym;get('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'USDT&interval=1d&limit=2').then(function(a){if(g!==gen||a.length<2)return;day={s:s,h:+a[0][2],l:+a[0][3],o:+a[1][1]};panes.forEach(function(p){autoDraw(p)})}).catch(function(){})}
 function drBtn(){$('lvDr').className=drawOn?'on':'';$('lvDr').setAttribute('aria-checked',drawOn?'true':'false')}
-$('lvDr').onclick=function(){drawOn=!drawOn;try{localStorage.setItem('lvDraw',drawOn?'1':'0')}catch(e){}drBtn();panes.forEach(autoDraw);ev('draw_'+(drawOn?'on':'off'))};
+$('lvDr').onclick=function(){drawOn=!drawOn;try{localStorage.setItem('lvDraw',drawOn?'1':'0')}catch(e){}drBtn();panes.forEach(function(p){autoDraw(p)});ev('draw_'+(drawOn?'on':'off'))};
 function drawMarks(){}
 function fly(buy,v,price){ // 큰 체결: 옆에서 공이 날아와 그 가격 자리에 꽂혔다가 사라짐
   if(document.hidden)return;
@@ -359,16 +361,16 @@ function fly(buy,v,price){ // 큰 체결: 옆에서 공이 날아와 그 가격 
     if(!p.bars.length||p.fx.children.length>10)return;
     var W=p.fx.clientWidth,Hh=p.fx.clientHeight,x=p.chart.timeScale().timeToCoordinate(p.bars[p.bars.length-1].time),y=p.cs.priceToCoordinate(price);
     if(x===null||y===null||!(W>0))return;x=Math.max(10,Math.min(W-70,x));y=Math.max(10,Math.min(Hh-34,y));
-    var k=Math.min(1,Math.log(v/th+1)/Math.log(12)),d=Math.round(14+k*34),fromL=!buy,sx=fromL?-60:W+60,sy=Math.max(20,Math.min(Hh-40,y+(buy?1:-1)*(80+Math.random()*120)));
+    var k=Math.min(1,Math.log(v/th+1)/Math.log(12)),d=Math.round(12+k*26),fromL=!buy,sx=fromL?-60:W+60,sy=Math.max(20,Math.min(Hh-40,y+(buy?1:-1)*(80+Math.random()*120)));
     var e=document.createElement('div');e.className='lvb '+(buy?'b':'s');e.innerHTML='<i><u style="width:'+d+'px;height:'+d+'px"></u><em style="transform:translate('+(d/2+6)+'px,-50%)">'+amt(v)+'</em></i>';p.fx.appendChild(e);
-    var T=850+k*350,inner=e.firstChild;
+    var T=700+k*250,inner=e.firstChild;
     if(!e.animate){e.style.transform='translate('+x+'px,'+y+'px)';setTimeout(function(){e.remove()},3000);return}
     e.animate([{transform:'translateX('+sx+'px)'},{transform:'translateX('+x+'px)'}],{duration:T,easing:'cubic-bezier(.15,.6,.3,1)',fill:'forwards'});
     inner.animate([{transform:'translateY('+sy+'px) scale(.5)',opacity:0},{opacity:1,offset:.18},{transform:'translateY('+y+'px) scale(1)',opacity:1}],{duration:T,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=function(){
       var r=document.createElement('div');r.style.cssText='position:absolute;left:0;top:0;transform:translate('+x+'px,'+y+'px)';r.innerHTML='<div class="lvrg" style="border-color:'+(buy?'#2ebd85':'#f6465d')+'"></div>';p.fx.appendChild(r);
       r.firstChild.animate([{width:d+'px',height:d+'px',opacity:.9},{width:d*3.4+'px',height:d*3.4+'px',opacity:0}],{duration:700,easing:'ease-out',fill:'forwards'}).onfinish=function(){r.remove()};
       inner.animate([{transform:'translateY('+y+'px) scale(1.25)'},{transform:'translateY('+y+'px) scale(1)'}],{duration:260,easing:'ease-out'});
-      e.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:2600+k*1800,fill:'forwards'}).onfinish=function(){e.remove()};
+      e.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:650+k*450,fill:'forwards'}).onfinish=function(){e.remove()};
     };
   });
 }
@@ -459,7 +461,7 @@ function start(){
   $('cNm').textContent='[ '+SY[sym].n+' ] '+sym+' / USDT';$('cOh').textContent='';
   ['sPx','sNet','sLiq','sFd','sOi','sLs'].forEach(function(i){$(i).textContent='-';$(i).className=''});$('sNet').textContent='0 USDT';$('sLiq').textContent='롱 0 · 숏 0';
   $('lvTr').innerHTML='<p class="lve">큰 체결을 기다리는 중입니다</p>';$('lvLq').innerHTML='<p class="lve">청산을 기다리는 중입니다</p>';
-  layout();connect();stats();
+  layout();connect();stats();loadDay();timers.push(setInterval(loadDay,600000));
   timers.push(setInterval(stats,30000));
   timers.push(setInterval(function(){ // 봉 자료를 1분마다 거래소 값으로 다시 맞춤 (거래량 포함)
     var g=gen;panes.forEach(function(p){var t=p.tf;get('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'USDT&interval='+t+'&limit=3').then(function(a){if(g!==gen||t!==p.tf||panes.indexOf(p)<0)return;a.map(toBar).forEach(function(b){upBar(p,b)})}).catch(function(){})})},60000));
