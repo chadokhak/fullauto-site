@@ -140,7 +140,7 @@ h2.t{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.4}h2.t em
 .exg .ex .lo{font-size:0}
 
 .exg .cd{cursor:pointer;color:inherit}.exg .cd .bd{background:#ffffff10;color:#b9b4ac}.exg .cd.sel .bd{background:#ff7a1a1f;color:var(--ac)}.xp[hidden]{display:none}
-</style><style>
+@media(min-width:1281px) and (max-width:1500px){body header nav{gap:12px;font-size:13.5px}}</style><style>
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 32px;border-radius:14px;border:1.5px solid transparent;background:linear-gradient(180deg,#ff8a2e,#ff6d0a);color:#150a02;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;text-align:center;box-shadow:0 8px 24px rgba(255,122,26,.28),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .15s,background .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,122,26,.4),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.o{background:rgba(255,122,26,.06);border-color:rgba(255,122,26,.55);color:#ff9a45;box-shadow:none}
@@ -226,8 +226,8 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 .lvl{flex:1;overflow-y:auto;padding:6px 8px}.lvl[hidden]{display:none}
 .lve{color:#6c6a65;font-size:13px;text-align:center;padding:60px 0}
 .lvi{display:grid;grid-template-columns:58px 38px 1fr auto;gap:8px;align-items:center;padding:9px 8px;border-bottom:1px solid #1a1a1d;font-size:13.5px;font-variant-numeric:tabular-nums;animation:lvin .5s ease}
-.lvi .ex{font-size:11px;font-weight:700;color:#d8d4cd;background:#1f1f23;border-radius:6px;text-align:center;padding:3px 0}
-.lvi .sd{font-weight:700}.lvi .am{font-weight:800;text-align:right}.lvi .tm{color:#6c6a65;font-size:11.5px;text-align:right;min-width:52px}
+.lvi .lx{font-size:11px;font-weight:700;color:#d8d4cd;background:#1f1f23;border-radius:6px;text-align:center;padding:3px 0}
+.lvi .ld{font-weight:700}.lvi .la{white-space:nowrap;font-weight:800;text-align:right}.lvi .lt{color:#6c6a65;font-size:11.5px;text-align:right;min-width:52px}
 .lvi.big{background:#ff7a1a14;border-radius:8px}
 @keyframes lvin{from{background:#ff7a1a33}to{background:transparent}}
 .lvh{margin-top:80px}
@@ -323,14 +323,14 @@ function fill(ex,buy,p,q,t){
 function row(box,html,cls){var e=box.querySelector('.lve');if(e)e.remove();var d=document.createElement('div');d.className='lvi'+(cls?' '+cls:'');d.innerHTML=html;box.insertBefore(d,box.firstChild);while(box.children.length>80)box.removeChild(box.lastChild)}
 function big(ex,buy,v,p,t){
   net+=buy?v:-v;trN++;$('sNet').textContent=(net>=0?'+':'−')+amt(net)+' USDT';$('sNet').className=net>=0?'up':'dn';
-  row($('lvTr'),'<span class="ex" title="'+EXN[ex]+'">'+EXN[ex]+'</span><span class="sd '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="am">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="tm">'+hms(t)+'</span>',v>=th*3?'big':'');
+  row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',v>=th*3?'big':'');
   marks.push({t:t,buy:buy,v:v});if(marks.length>80)marks.shift();drawMarks();
 }
 function liq(ex,longLiq,v,p,t){
   if(!(v>0))return;if(longLiq)liqL+=v;else liqS+=v;
   $('sLiq').innerHTML='<em class="dn" style="font-style:normal">롱 '+amt(liqL)+'</em> · <em class="up" style="font-style:normal">숏 '+amt(liqS)+'</em>';
   if(v<10000)return;
-  row($('lvLq'),'<span class="ex">'+EXN[ex]+'</span><span class="sd '+(longLiq?'dn':'up')+'">'+(longLiq?'롱':'숏')+'</span><span class="am">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="tm">'+hms(t)+'</span>',v>=500000?'big':'');
+  row($('lvLq'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(longLiq?'dn':'up')+'">'+(longLiq?'롱':'숏')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',v>=500000?'big':'');
 }
 
 function sock(url,sub,onmsg,ping){
