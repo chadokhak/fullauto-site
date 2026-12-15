@@ -352,7 +352,7 @@ function drawVP(p){ // 차트를 움직이거나 늘려도 가격 자리에 맞�
   var d=p.vpd;if(!d||!p.vr.length)return;var w=0;try{w=p.chart.priceScale('right').width()}catch(e){}p.vp.style.right=w+'px';
   for(var k=0;k<d.N;k++){var y1=p.cs.priceToCoordinate(d.lo+(k+1)*d.st),y0=p.cs.priceToCoordinate(d.lo+k*d.st),r=p.vr[k];if(y1===null||y0===null){r.style.display='none';continue}r.style.display='';r.style.top=Math.min(y0,y1)+'px';r.style.height=Math.max(1,Math.abs(y0-y1)-1)+'px'}
 }
-setInterval(function(){panes.forEach(function(p){drawVP(p);drawBox(p)})},120);
+(function loop(){panes.forEach(function(p){try{drawBox(p)}catch(e){}try{drawVP(p)}catch(e){}});(window.requestAnimationFrame||function(f){setTimeout(f,16)})(loop)})(); // 화면이 그려질 때마다 자리를 다시 잡아 차트에 붙어서 움직이게 함
 function calcBox(p,B,atrRef){ // 박스: 봉 몸통이 좁은 폭 안에 18봉 넘게 머문 구간 (최근 것부터 최대 3개)
   p.bx.innerHTML='';p.bxd=[];var n=B.length,e=n-1,lim=atrRef*3.2;
   while(e>=18&&p.bxd.length<3){
