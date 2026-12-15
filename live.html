@@ -347,7 +347,8 @@ function autoDraw(p){
       if(!ok)continue;var end=a.v+sl*(n-a.i);if(Math.abs(end-last)>atr*8)continue;
       var ls=p.chart.addLineSeries({color:'#ff7a1a',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null}});
       var sec=tfSec(p.tf),lt=p.bars[p.bars.length-1].time,EXT=40; // 추세선은 마지막 봉에서 40봉 앞까지 길게 이어 그음
-      ls.setData([{time:B[a.i].time,value:a.v},{time:lt,value:end},{time:lt+EXT*sec,value:a.v+sl*(n+EXT-a.i)}]);p.tl.push(ls);return;
+      var pts=[{time:B[a.i].time,value:a.v}];for(var e2=0;e2<=EXT;e2++)pts.push({time:lt+e2*sec,value:a.v+sl*(n+e2-a.i)}); // 앞쪽 봉 자리마다 점을 찍어야 선이 꺾이지 않고 곧게 이어짐
+      ls.setData(pts);p.tl.push(ls);return;
     }
   }
   trend(false);trend(true);
