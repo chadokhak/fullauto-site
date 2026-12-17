@@ -410,12 +410,12 @@ function autoDraw0(p,lite){
     function mk(g,t0){var sum=0,mn=Infinity,mx=-Infinity;g.forEach(function(x){sum+=x.v;if(x.v<mn)mn=x.v;if(x.v>mx)mx=x.v});return {v:sum/g.length,n:g.length,pts:g,mn:mn,mx:mx,t0:t0}}
     function uniq(a){var g=[];a.forEach(function(x){if(!g.some(function(y){return x.i-y.i<=2}))g.push(x)});return g} // 붙은 봉 둘이 같은 자리를 찍은 것은 한 번으로
     while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}} // 폭 안에 가장 많이 모인 가격대부터 차례로
-      if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
-      for(j=n-1;j>=0;j--){if(up?B[j].close>v0+brk:B[j].close<v0-brk){lb=j;break}} // 마지막으로 이 구간을 종가로 뚫은 봉
+      if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j,eL=Infinity,eH=-Infinity;g0.forEach(function(x){v0+=x.v;if(x.v<eL)eL=x.v;if(x.v>eH)eH=x.v});v0/=g0.length; // eL · eH: 이 구간의 아래 · 위 끝. 봉이 구간 밖에서 마감하면 뚫린 것으로 봄
+      for(j=n-1;j>=0;j--){if(up?B[j].close>eH:B[j].close<eL){lb=j;break}} // 마지막으로 이 구간을 종가로 뚫은 봉 (저항은 구간 위에서, 지지는 구간 아래에서 마감)
       var g=uniq(g0.filter(function(x){return x.i>lb}));if(g.length>=2)live.push(mk(g,BT[g[0].i].time)); // 뚫린 뒤에 다시 두 번 넘게 닿았으면 원래 역할 그대로
       if(lb>=0){var pre=uniq(g0.filter(function(x){return x.i<lb}));
-        if(pre.length>=2){var fb=-1,back=false;for(j=pre[pre.length-1].i+1;j<n;j++){if(up?B[j].close>v0+brk:B[j].close<v0-brk){fb=j;break}} // 마지막으로 닿은 뒤 처음 종가로 뚫은 봉
-          for(j=fb+1;fb>=0&&j<n;j++){if(up?B[j].close<v0-brk:B[j].close>v0+brk){back=true;break}} // 뚫린 뒤 종가로 반대편까지 되돌아온 적이 있으면 역할 바뀜은 없던 일
+        if(pre.length>=2){var fb=-1,back=false;for(j=pre[pre.length-1].i+1;j<n;j++){if(up?B[j].close>eH:B[j].close<eL){fb=j;break}} // 마지막으로 닿은 뒤 처음 종가로 뚫은 봉
+          for(j=fb+1;fb>=0&&j<n;j++){if(up?B[j].close<eL:B[j].close>eH){back=true;break}} // 뚫린 뒤 종가로 반대편까지 되돌아온 적이 있으면 역할 바뀜은 없던 일
           if(fb>=0&&!back&&n-1-fb<=24){var z=mk(pre,B[fb].time);z.fl=true;flip.push(z)}}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
     return {live:live,flip:flip}}
   var RH=raw(true),RL=raw(false);
