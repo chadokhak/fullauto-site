@@ -372,7 +372,7 @@ function calcBox(p,B,atrRef){ // 박스: 봉 몸통이 좁은 폭 안에 24봉 �
 function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그림 → 차트를 끌거나 늘려도 봉과 한 몸으로 움직임
   var view={zOrder:function(){return 'bottom'},renderer:function(){return {draw:function(target){target.useBitmapCoordinateSpace(function(sc){
     var c=sc.context,hr=sc.horizontalPixelRatio,vr=sc.verticalPixelRatio,W=sc.mediaSize.width,ts=p.chart.timeScale(),k,d=p.vpd;
-    if(d){var mw=W*0.3;for(k=0;k<d.N;k++){var y1=p.cs.priceToCoordinate(d.lo+(k+1)*d.st),y0=p.cs.priceToCoordinate(d.lo+k*d.st);if(y1===null||y0===null)continue;var top=Math.min(y0,y1),h=Math.max(1,Math.abs(y0-y1)-1),ws=d.se[k]/d.mx*mw,wb=d.bu[k]/d.mx*mw,on=k===d.mk;
+    if(d){var mw=W*0.15;for(k=0;k<d.N;k++){var y1=p.cs.priceToCoordinate(d.lo+(k+1)*d.st),y0=p.cs.priceToCoordinate(d.lo+k*d.st);if(y1===null||y0===null)continue;var top=Math.min(y0,y1),h=Math.max(1,Math.abs(y0-y1)-1),ws=d.se[k]/d.mx*mw,wb=d.bu[k]/d.mx*mw,on=k===d.mk;
       c.fillStyle=on?'rgba(246,70,93,.62)':'rgba(246,70,93,.24)';c.fillRect((W-ws)*hr,top*vr,ws*hr,h*vr);c.fillStyle=on?'rgba(46,189,133,.62)':'rgba(46,189,133,.24)';c.fillRect((W-ws-wb)*hr,top*vr,wb*hr,h*vr)}}
     p.bxd.forEach(function(x){var x0=ts.timeToCoordinate(x.t0),x1=ts.timeToCoordinate(x.t1),ya=p.cs.priceToCoordinate(x.hi),yb=p.cs.priceToCoordinate(x.lo);if(x0===null||x1===null||ya===null||yb===null)return;
       c.fillStyle='rgba(255,122,26,.10)';c.fillRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr)});
