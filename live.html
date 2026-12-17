@@ -425,7 +425,7 @@ function autoDraw0(p,lite){
   function mid(z){return (z.mn+z.mx)/2}
   function nearZ(a,b){return Math.abs(mid(a)-ref)-Math.abs(mid(b)-ref)}
   function lapZ(x,list){return list.some(function(y){return Math.abs(mid(x)-mid(y))<atr*0.8||(x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15)})} // 이미 있는 구간과 겹치거나 너무 가까운지
-  function tch(z,b,up){return up?(b.high>=z.mn&&b.close<=z.mx):(b.low<=z.mx&&b.close>=z.mn)} // 그 봉이 구간에 닿았는지 (저항: 고점이 구간에 닿고 구간 위에서 마감하지 않음 / 지지: 저점이 구간에 닿고 구간 아래에서 마감하지 않음)
+  function tch(z,b,up){return up?(b.high>=z.mn&&b.high<=z.mx):(b.low<=z.mx&&b.low>=z.mn)} // 그 봉이 구간에 닿았는지: 고점(저항) · 저점(지지)이 구간 안에서 멈춘 봉만 셈. 구간을 뚫고 나갔다가 돌아온 봉(꼬리가 구간 밖까지 나간 봉)은 세지 않음
   // 구간 장부: 한 번 그은 구간은 자리(위 · 아래 끝, 시작점)를 다시 계산하지 않고 그대로 둠. 바뀌는 것은 ① 봉이 구간 밖에서 마감해 역할이 바뀔 때 ② 역할이 바뀐 구간이 다시 뚫려 없어질 때 ③ 겹치지 않는 새 구간이 더해질 때뿐
   var zk=sym+'|'+p.tf;if(p.zk!==zk){p.zk=zk;p.zr=null}
   if(!p.zr){p.zr=[];
