@@ -249,7 +249,7 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 <div><span>공포 · 탐욕 지수</span><b id="sFgV">-</b><i id="sFg"></i></div>
 </div>
 <div class="lvls"><div class="lsb" id="ls1"><div class="lsh"><b class="up">롱 -</b><span>[ 비트코인 ] 롱 · 숏 비중 · 전체 계정</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 계정 수 기준</p></div><div class="lsb" id="ls2"><div class="lsh"><b class="up">롱 -</b><span>상위 트레이더 포지션</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 상위 계정의 포지션 크기 기준</p></div></div>
-<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 가로선 · 저항</em><em><i style="background:#2ebd85"></i>초록 가로선 · 지지</em><em><i class="dt"></i>점 · 그 선에 닿은 자리 (몇 회 = 점의 수)</em><em>5회 넘게 닿은 선은 굵게</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
+<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 가로선 · 저항</em><em><i style="background:#2ebd85"></i>초록 가로선 · 지지</em><em><i class="dt"></i>점 · 그 선에 닿은 자리 (몇 회 = 점의 수 · 종가로 뚫린 선은 지움)</em><em>5회 넘게 닿은 선은 굵게</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
 <div class="lvs"><div class="lvtab" id="lvTab"><button class="on" data-t="tr">큰 체결</button><button data-t="lq">청산</button></div>
 <div class="lvth" id="lvTh"></div>
 <div class="lvl" id="lvTr"><p class="lve">큰 체결을 기다리는 중입니다</p></div><div class="lvl" id="lvLq" hidden><p class="lve">청산을 기다리는 중입니다</p></div></div></div>
@@ -368,12 +368,13 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
     if(d){var mw=W*0.3;for(k=0;k<d.N;k++){var y1=p.cs.priceToCoordinate(d.lo+(k+1)*d.st),y0=p.cs.priceToCoordinate(d.lo+k*d.st);if(y1===null||y0===null)continue;var top=Math.min(y0,y1),h=Math.max(1,Math.abs(y0-y1)-1),ws=d.se[k]/d.mx*mw,wb=d.bu[k]/d.mx*mw,on=k===d.mk;
       c.fillStyle=on?'rgba(246,70,93,.62)':'rgba(246,70,93,.24)';c.fillRect((W-ws)*hr,top*vr,ws*hr,h*vr);c.fillStyle=on?'rgba(46,189,133,.62)':'rgba(46,189,133,.24)';c.fillRect((W-ws-wb)*hr,top*vr,wb*hr,h*vr)}}
     p.bxd.forEach(function(x){var x0=ts.timeToCoordinate(x.t0),x1=ts.timeToCoordinate(x.t1),ya=p.cs.priceToCoordinate(x.hi),yb=p.cs.priceToCoordinate(x.lo);if(x0===null||x1===null||ya===null||yb===null)return;
-      c.fillStyle='rgba(255,122,26,.10)';c.fillRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);
-      c.font='700 '+Math.round(13*vr)+"px 'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";c.textBaseline='middle';var tx=x.tx,bw=(x1-x0-4)*hr,pd=6*hr;if(c.measureText(tx).width+pd*2>bw)tx='박스';var tw=c.measureText(tx).width;if(tw+pd*2>bw)return; // 박스가 좁게 보일 때는 글자가 옆 박스와 겹치지 않게 줄이거나 숨김
-      var th=Math.round(20*vr),lx=Math.round((x0+2)*hr),ly=Math.round((ya-3)*vr)-th;c.fillStyle='rgba(18,14,10,.92)';c.fillRect(lx,ly,Math.round(tw+pd*2),th);c.fillStyle='#ffb07a';c.fillText(tx,lx+pd,ly+th/2+hr*0.5)}); // 글자는 테두리 없이 어두운 바탕 위에 (테두리 글씨는 확대 비율에 따라 깨져 보였음)
+      c.fillStyle='rgba(255,122,26,.10)';c.fillRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(x0*hr,ya*vr,(x1-x0)*hr,(yb-ya)*vr)});
   })}}}};
   var dots={zOrder:function(){return 'top'},renderer:function(){return {draw:function(target){target.useBitmapCoordinateSpace(function(sc){ // 지지 · 저항선에 닿은 자리(횟수로 센 고점 · 저점)에 점
     var c=sc.context,hr=sc.horizontalPixelRatio,vr=sc.verticalPixelRatio,ts=p.chart.timeScale();
+    p.bxd.forEach(function(x){var x0=ts.timeToCoordinate(x.t0),x1=ts.timeToCoordinate(x.t1),ya=p.cs.priceToCoordinate(x.hi);if(x0===null||x1===null||ya===null)return; // 박스 글자: 선들보다 위층에, 막힌 바탕 위에 (추세선이 글자 위를 지나가면 깨져 보였음)
+      c.font='700 '+Math.round(13*vr)+"px 'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";c.textBaseline='middle';var tx=x.tx,bw=(x1-x0-4)*hr,pd=6*hr;if(c.measureText(tx).width+pd*2>bw)tx='박스';var tw=c.measureText(tx).width;if(tw+pd*2>bw)return;
+      var th=Math.round(20*vr),lx=Math.round(x0*hr),ly=Math.round(ya*vr)-th;c.fillStyle='#1c130b';c.fillRect(lx,ly,Math.round(tw+pd*2),th);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(lx,ly,Math.round(tw+pd*2),th);c.fillStyle='#ffb07a';c.fillText(tx,lx+pd,ly+th/2+hr*0.5)});
     (p.srd||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),y=p.cs.priceToCoordinate(d.v);if(x===null||y===null)return;c.beginPath();c.arc(x*hr,y*vr,4.2*hr,0,Math.PI*2);c.fillStyle=d.up?'#f6465d':'#2ebd85';c.fill();c.lineWidth=1.6*hr;c.strokeStyle='#fff';c.stroke()});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
@@ -388,19 +389,19 @@ function autoDraw0(p){
   var A=p.bars.slice(0,-1),B=A.slice(-300),n=B.length;if(n<60)return; // 마감한 봉만 사용 (A: 받아 둔 전체, B: 최근 300봉)
   var last=p.bars[p.bars.length-1].close,atr=0,i;for(i=n-14;i<n;i++)atr+=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));atr/=14;if(!(atr>0))return;
   var trs=[];for(i=1;i<n;i++)trs.push(Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close)));trs.sort(function(a,b){return a-b});calcBox(p,A,trs[Math.floor(trs.length/2)]||atr);
-  // 지지 · 저항: 꺾인 자리(고점 · 저점)가 여러 번 겹친 가격대
-  var pv=pivots(B,5,true).concat(pivots(B,5,false)),tol=atr*0.6,cl=[],c=null,lo=null,hi2=null;
+  // 지지 · 저항: 저항은 고점이, 지지는 저점이 좁은 폭 안에 두 번 넘게 모인 가격대. 그 선을 종가로 뚫은 적이 있으면 그 뒤에 다시 닿은 횟수만 세고, 뚫린 채 다시 닿지 않은 선은 긋지 않음
+  var tol=atr*0.6,brk=atr*0.3,lo=null,hi2=null;
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low,h:false};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high,h:true}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
-  [lo,hi2].forEach(function(x){if(!pv.some(function(y){return y.i===x.i&&y.h===x.h}))pv.push(x)});pv.sort(function(a,b){return a.v-b.v});
-  // 묶기: 폭(tol) 안에 꺾인 자리가 가장 많이 모인 가격대부터 차례로 뽑음 → 센 자리는 모두 그 선 바로 곁에 있음 (횟수 = 그 선에 찍힌 점의 수)
-  var rest=pv.slice();
-  while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}}
-    if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),g=[],sum=0,li=0;g0.forEach(function(x){if(!g.some(function(y){return y.h===x.h&&x.i-y.i<=2}))g.push(x)}); // 바로 붙은 봉 둘이 같은 자리를 찍은 것은 한 번으로 셈
-    if(g.length<2)continue;g.forEach(function(x){sum+=x.v;if(x.i>li)li=x.i});cl.push({v:sum/g.length,n:g.length,li:li,pts:g})}
-  var dl=[];
-  function pick(up){var o=[];cl.filter(function(x){return x.n>=2&&Math.abs(x.v-last)<atr*14&&(up?x.v>last+atr*0.3:x.v<last-atr*0.3)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9})||dl.some(function(d){return Math.abs(d-x.v)<atr*0.25}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 선은 뺌
-  pick(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
-  pick(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
+  function levels(up){ // up: 저항(고점들) / 아니면 지지(저점들)
+    var pv=pivots(B,5,up),ex=up?hi2:lo,cl=[];if(!pv.some(function(y){return y.i===ex.i}))pv.push(ex);pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
+    while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}} // 폭 안에 가장 많이 모인 가격대부터 차례로
+      if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
+      for(j=n-1;j>=0;j--){if(up?B[j].close>v0+brk:B[j].close<v0-brk){lb=j;break}} // 마지막으로 이 선을 종가로 뚫은 봉
+      var g=[];g0.forEach(function(x){if(x.i>lb&&!g.some(function(y){return x.i-y.i<=2}))g.push(x)}); // 뚫린 뒤에 닿은 자리만, 붙은 봉 둘은 한 번으로
+      if(g.length<2)continue;var sum=0;g.forEach(function(x){sum+=x.v});cl.push({v:sum/g.length,n:g.length,pts:g})}
+    var o=[];cl.filter(function(x){return Math.abs(x.v-last)<atr*14&&(up?x.v>last+atr*0.3:x.v<last-atr*0.3)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 선은 뺌
+  levels(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
+  levels(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
     var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
