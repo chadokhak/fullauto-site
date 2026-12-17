@@ -252,7 +252,7 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 <div><span>공포 · 탐욕 지수</span><b id="sFgV">-</b><i id="sFg"></i></div>
 </div>
 <div class="lvls"><div class="lsb" id="ls1"><div class="lsh"><b class="up">롱 -</b><span>[ 비트코인 ] 롱 · 숏 비중 · 전체 계정</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 계정 수 기준</p></div><div class="lsb" id="ls2"><div class="lsh"><b class="up">롱 -</b><span>상위 트레이더 포지션</span><b class="dn">숏 -</b></div><div class="lsr"><i></i></div><p>바이낸스 선물 · 상위 계정의 포지션 크기 기준</p></div></div>
-<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 띠 · 저항 구간</em><em><i style="background:#2ebd85"></i>초록 띠 · 지지 구간</em><em><i class="dt"></i>점 · 그 구간에 닿은 자리 (몇 회 = 점의 수)</em><em>전환 · 종가로 뚫려 지지와 저항이 바뀐 구간</em><em>5회 넘게 닿은 구간은 진하게</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
+<div class="lvg"><div class="lvc"><div class="lvch"><b id="cNm"></b><span id="cOh"></span></div><div id="lvCharts" class="one"></div><p class="lvn"><span class="lvlg"><em><i style="background:#ffd400"></i>노란 선 · 세 번 넘게 닿은 강한 추세선</em><em><i style="background:#ff7a1a"></i>주황 선 · 추세선</em><em><i style="background:#ff7a1a66"></i>흐린 선 · 돌파된 지난 추세선</em><em><i style="background:#f6465d"></i>빨강 띠 · 저항 구간</em><em><i style="background:#2ebd85"></i>초록 띠 · 지지 구간</em><em><i class="dt"></i>점 · 그 구간에 닿은 자리 (몇 회 = 점의 수)</em><em>전환 · 방금 종가로 뚫려 지지와 저항이 바뀐 구간</em><em>5회 넘게 닿은 구간은 진하게</em><em><i style="background:#b28cff"></i>보라 가로선 · 거래가 가장 몰린 매물대</em><em><i class="bx"></i>주황 네모 · 박스 구간</em></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener">차트 : TradingView Lightweight Charts</a></p></div>
 <div class="lvs"><div class="lvtab" id="lvTab"><button class="on" data-t="tr">큰 체결</button><button data-t="lq">청산</button></div>
 <div class="lvth" id="lvTh"></div>
 <div class="lvl" id="lvTr"><p class="lve">큰 체결을 기다리는 중입니다</p></div><div class="lvl" id="lvLq" hidden><p class="lve">청산을 기다리는 중입니다</p></div></div></div>
@@ -416,12 +416,16 @@ function autoDraw0(p){
       if(lb>=0){var pre=uniq(g0.filter(function(x){return x.i<lb}));
         if(pre.length>=2){var fb=-1,back=false;for(j=pre[pre.length-1].i+1;j<n;j++){if(up?B[j].close>v0+brk:B[j].close<v0-brk){fb=j;break}} // 마지막으로 닿은 뒤 처음 종가로 뚫은 봉
           for(j=fb+1;fb>=0&&j<n;j++){if(up?B[j].close<v0-brk:B[j].close>v0+brk){back=true;break}} // 뚫린 뒤 종가로 반대편까지 되돌아온 적이 있으면 역할 바뀜은 없던 일
-          if(fb>=0&&!back){var z=mk(pre,B[fb].time);z.fl=true;flip.push(z)}}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
+          if(fb>=0&&!back&&n-1-fb<=24){var z=mk(pre,B[fb].time);z.fl=true;flip.push(z)}}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
     return {live:live,flip:flip}}
   var RH=raw(true),RL=raw(false);
-  function pick(list){var o=[];list.filter(function(x){return Math.abs(x.v-last)<Math.max(atr*14,last*0.1)}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=6)return;if(o.some(function(y){return x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15}))return;o.push(x)});return o} // 지금 가격에서 가까운 순으로 위아래 6개씩 (자잘한 구간도 보이게). 띠가 서로 겹치거나 맞붙는 구간만 뺌
-  pick(RH.live.concat(RL.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 전환 ':'저항 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:true})})});
-  pick(RL.live.concat(RH.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 전환 ':'지지 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:false})})});
+  function near(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}
+  function lap(x,o){return o.some(function(y){return x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15})}
+  function pick(live,flip){ // 그 역할로 두 번 넘게 닿은 구간만, 지금 가격에서 가까운 순으로 4개까지. 여기에 방금(24봉 안에) 뚫려 역할이 바뀐 구간을 가장 가까운 것 하나만 더함
+    var o=[],lim=Math.max(atr*14,last*0.1);live.filter(function(x){return Math.abs(x.v-last)<lim}).sort(near).forEach(function(x){if(o.length<4&&!lap(x,o))o.push(x)});
+    var f=flip.filter(function(x){return Math.abs(x.v-last)<lim&&!lap(x,o)}).sort(near)[0];if(f)o.push(f);return o}
+  pick(RH.live,RL.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 전환 ':'저항 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:true})})});
+  pick(RL.live,RH.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 전환 ':'지지 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:false})})});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
     var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
