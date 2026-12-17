@@ -389,17 +389,18 @@ function autoDraw0(p){
   var A=p.bars.slice(0,-1),B=A.slice(-300),n=B.length;if(n<60)return; // 마감한 봉만 사용 (A: 받아 둔 전체, B: 최근 300봉)
   var last=p.bars[p.bars.length-1].close,atr=0,i;for(i=n-14;i<n;i++)atr+=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));atr/=14;if(!(atr>0))return;
   var trs=[];for(i=1;i<n;i++)trs.push(Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close)));trs.sort(function(a,b){return a-b});calcBox(p,A,trs[Math.floor(trs.length/2)]||atr);
-  // 지지 · 저항: 저항은 고점이, 지지는 저점이 좁은 폭 안에 두 번 넘게 모인 가격대. 그 선을 종가로 뚫은 적이 있으면 그 뒤에 다시 닿은 횟수만 세고, 뚫린 채 다시 닿지 않은 선은 긋지 않음
+  // 지지 · 저항: 저항은 작은 고점이, 지지는 작은 저점이 좁은 폭 안에 두 번 넘게 모인 가격대. 그 선을 종가로 뚫은 적이 있으면 그 뒤에 다시 닿은 횟수만 세고, 뚫린 채 다시 닿지 않은 선은 긋지 않음
   var tol=atr*0.6,brk=atr*0.3,lo=null,hi2=null;
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low,h:false};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high,h:true}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
   function levels(up){ // up: 저항(고점들) / 아니면 지지(저점들)
-    var pv=pivots(B,5,up),ex=up?hi2:lo,cl=[];if(!pv.some(function(y){return y.i===ex.i}))pv.push(ex);pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
+    var pv=pivots(B,2,up),ex=up?hi2:lo,cl=[]; // 닿은 자리: 양옆 두 봉보다 더 내려간 저점(더 올라간 고점). 옆으로 다지는 구간에서 꼬리로 여러 번 받친 자리도 하나하나 셈
+    if(!pv.some(function(y){return y.i===ex.i}))pv.push(ex);pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
     while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}} // 폭 안에 가장 많이 모인 가격대부터 차례로
       if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
       for(j=n-1;j>=0;j--){if(up?B[j].close>v0+brk:B[j].close<v0-brk){lb=j;break}} // 마지막으로 이 선을 종가로 뚫은 봉
       var g=[];g0.forEach(function(x){if(x.i>lb&&!g.some(function(y){return x.i-y.i<=2}))g.push(x)}); // 뚫린 뒤에 닿은 자리만, 붙은 봉 둘은 한 번으로
       if(g.length<2)continue;var sum=0;g.forEach(function(x){sum+=x.v});cl.push({v:sum/g.length,n:g.length,pts:g})}
-    var o=[];cl.filter(function(x){return Math.abs(x.v-last)<atr*14&&(up?x.v>last+atr*0.3:x.v<last-atr*0.3)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 선은 뺌
+    var o=[];cl.filter(function(x){return Math.abs(x.v-last)<Math.max(atr*14,last*0.1)&&(up?x.v>last+atr*0.3:x.v<last-atr*0.3)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 선은 뺌
   levels(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
   levels(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
