@@ -342,6 +342,7 @@ function tick(v){ // 체결가로 마지막 봉을 바로 움직임
     if(!p.bars.length)return;var l=p.bars[p.bars.length-1],sec=tfSec(p.tf),now=Math.floor((Date.now()/1000+KST)/sec)*sec;
     if(now>l.time){upBar(p,{time:now,open:l.close,high:Math.max(l.close,v),low:Math.min(l.close,v),close:v,v:0});return}
     l.close=v;if(v>l.high)l.high=v;if(v<l.low)l.low=v;p.cs.update(l);
+    var nw=Date.now();if(!p.adT||nw-p.adT>5000){p.adT=nw;setTimeout(function(){autoDraw(p)},0)} // 5초마다 작도를 다시 계산 (지금 봉이 찍은 저점 · 고점을 바로 반영)
   });
   $('sPx').textContent=px(v);
 }
