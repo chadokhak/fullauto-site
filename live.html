@@ -413,8 +413,10 @@ function autoDraw0(p){
       if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
       for(j=n-1;j>=0;j--){if(up?B[j].close>v0+brk:B[j].close<v0-brk){lb=j;break}} // 마지막으로 이 구간을 종가로 뚫은 봉
       var g=uniq(g0.filter(function(x){return x.i>lb}));if(g.length>=2)live.push(mk(g,BT[g[0].i].time)); // 뚫린 뒤에 다시 두 번 넘게 닿았으면 원래 역할 그대로
-      if(lb>=0){var back=false;for(j=lb+1;j<n;j++){if(up?B[j].close<v0-brk:B[j].close>v0+brk){back=true;break}} // 뚫린 뒤 종가로 되돌아온 적이 있으면 역할 바뀜은 없던 일
-        var pre=uniq(g0.filter(function(x){return x.i<lb}));if(!back&&pre.length>=2){var z=mk(pre,B[lb].time);z.fl=true;flip.push(z)}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
+      if(lb>=0){var pre=uniq(g0.filter(function(x){return x.i<lb}));
+        if(pre.length>=2){var fb=-1,back=false;for(j=pre[pre.length-1].i+1;j<n;j++){if(up?B[j].close>v0+brk:B[j].close<v0-brk){fb=j;break}} // 마지막으로 닿은 뒤 처음 종가로 뚫은 봉
+          for(j=fb+1;fb>=0&&j<n;j++){if(up?B[j].close<v0-brk:B[j].close>v0+brk){back=true;break}} // 뚫린 뒤 종가로 반대편까지 되돌아온 적이 있으면 역할 바뀜은 없던 일
+          if(fb>=0&&!back){var z=mk(pre,B[fb].time);z.fl=true;flip.push(z)}}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
     return {live:live,flip:flip}}
   var RH=raw(true),RL=raw(false);
   function pick(list){var o=[];list.filter(function(x){return Math.abs(x.v-last)<Math.max(atr*14,last*0.1)}).sort(function(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=6)return;if(o.some(function(y){return x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15}))return;o.push(x)});return o} // 지금 가격에서 가까운 순으로 위아래 6개씩 (자잘한 구간도 보이게). 띠가 서로 겹치거나 맞붙는 구간만 뺌
