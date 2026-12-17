@@ -386,6 +386,7 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
 function lw(n){return n>=5?3:1} // 5회 넘게 닿은 선만 굵게
 function clearDraw(p){p.bxd=[];p.vpd=null;p.srd=[];p.srl=[];p.pl.forEach(function(l){try{p.cs.removePriceLine(l)}catch(e){}});p.pl=[];p.tl.forEach(function(x){try{p.chart.removeSeries(x)}catch(e){}});p.tl=[]}
 function pivots(B,k,hi){var o=[],n=B.length;for(var i=k;i<n-k;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=i+k;j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v,h:!!hi})}return o}
+function touches(B,k,hi){var o=[],n=B.length;for(var i=k;i<n;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=Math.min(n-1,i+k);j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v,h:!!hi})}return o} // 닿은 자리: 양옆 두 봉보다 더 올라간 고점(더 내려간 저점). 방금 마감한 봉들은 오른쪽 봉이 모자라도 지금까지의 봉으로 판단 → 최근에 닿은 자리도 바로 셈
 function autoDraw(p){autoDraw0(p);if(p.prim&&p.prim.req)p.prim.req()}
 function autoDraw0(p){
   if(panes.indexOf(p)<0)return;clearDraw(p);var poc=calcVP(p);if(poc)p.pl.push(p.cs.createPriceLine({price:poc,color:'#b28cff',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'매물대 '+px(poc)}));if(!drawOn)return;
@@ -396,7 +397,7 @@ function autoDraw0(p){
   var tol=atr*0.4,brk=atr*0.3,lo=null,hi2=null; // tol: 한 구간으로 묶는 폭 (좁게: 닿은 자리가 모두 구간 안에 보이도록)
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low,h:false};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high,h:true}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
   function levels(up){ // up: 저항(고점들) / 아니면 지지(저점들)
-    var pv=pivots(B,2,up),ex=up?hi2:lo,cl=[]; // 닿은 자리: 양옆 두 봉보다 더 내려간 저점(더 올라간 고점). 옆으로 다지는 구간에서 꼬리로 여러 번 받친 자리도 하나하나 셈
+    var pv=touches(B,2,up),ex=up?hi2:lo,cl=[]; // 닿은 자리: 양옆 두 봉보다 더 내려간 저점(더 올라간 고점). 옆으로 다지는 구간에서 꼬리로 여러 번 받친 자리도 하나하나 셈
     if(!pv.some(function(y){return y.i===ex.i}))pv.push(ex);pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
     while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}} // 폭 안에 가장 많이 모인 가격대부터 차례로
       if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
