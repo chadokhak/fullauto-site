@@ -400,6 +400,12 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
       if(d.tb!==undefined){var q=ts.timeToCoordinate(d.tb);if(q!==null)xb=Math.max(x0,Math.round(q*hr))}
       function band(a,b,up,past){if(b<=a)return;var rgb=up?'246,70,93':'46,189,133';if(!past){c.fillStyle='rgba('+rgb+','+(d.n>=5?0.34:0.2)+')';c.fillRect(a,top,b-a,h)}c.fillStyle='rgba('+rgb+','+(past?.55:.95)+')';c.fillRect(a,top,b-a,e);c.fillRect(a,top+h-e,b-a,e)} // past: 뚫리기 전의 지난 구간 → 바탕색 없이 위아래 선만
       band(x0,xb,!d.up,true);band(xb,R,d.up)});
+    var lbx=p.bars.length?ts.timeToCoordinate(p.bars[p.bars.length-1].time):null,RW=sc.bitmapSize.width,twM=0,lwM=0; // 구간마다 빈칸에 가격 범위(아래 끝 ~ 위 끝)를 적음: 마지막 봉과 오른쪽 라벨 사이 가운데에, 자리가 좁으면 라벨 바로 왼쪽에. 모든 구간이 같은 세로줄에 맞춰 보이도록 가장 긴 글자 기준으로 자리를 한 번만 정함
+    c.font='600 '+Math.round(12*vr)+"px 'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";c.textBaseline='middle';c.textAlign='left';
+    (p.srl||[]).forEach(function(d){d.rt=px(d.lo)+' ~ '+px(d.hi);twM=Math.max(twM,c.measureText(d.rt).width);lwM=Math.max(lwM,c.measureText(d.tt||'').width)});
+    var xR=RW-lwM-30*hr,xL=(lbx===null?0:lbx*hr)+30*hr,cx=xR-xL>=twM?(xL+xR-twM)/2:xR-twM;
+    (p.srl||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),ya=p.cs.priceToCoordinate(d.hi),yb=p.cs.priceToCoordinate(d.lo);if(x===null||ya===null||yb===null)return;
+      var cy=(ya+yb)/2*vr;c.lineJoin='round';c.lineWidth=3*hr;c.strokeStyle='rgba(12,12,14,.9)';c.strokeText(d.rt,cx,cy);c.fillStyle='rgba(255,255,255,.95)';c.fillText(d.rt,cx,cy)});
     (p.srd||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),y=p.cs.priceToCoordinate(d.v);if(x===null||y===null)return;c.beginPath();c.arc(x*hr,y*vr,3.2*hr,0,Math.PI*2);c.fillStyle=d.up?'#f6465d':'#2ebd85';c.fill();c.lineWidth=1.2*hr;c.strokeStyle='#fff';c.stroke()});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
@@ -469,7 +475,7 @@ function autoDraw0(p,lite){
       if(LV&&tch(z,LV,up)){if(fl)post++;else cnt++;p.srd.push({t:LV.time,v:up?LV.high:LV.low,up:up})} // 진행 중인 봉이 닿아 있으면 한 번 더 셈 (구간 자리는 그대로)
       var nm=up?'저항 ':'지지 ',ot=up?'지지 ':'저항 ',ttl=fl?nm+post+'회 '+ot+pre+'회 ':nm+cnt+'회 ',k=fl?pre:cnt;
       p.pl.push(p.cs.createPriceLine({price:mid(z),color:up?'#f6465d':'#2ebd85',lineWidth:lw(k),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:ttl+px(mid(z))}));
-      p.srl.push({t:z.t0,tb:z.tb,lo:z.mn,hi:z.mx,up:up,n:k})})});
+      p.srl.push({t:z.t0,tb:z.tb,lo:z.mn,hi:z.mx,up:up,n:k,tt:ttl+px(mid(z))})})});
   if(lite)return;
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
