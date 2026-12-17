@@ -407,7 +407,7 @@ function autoDraw0(p,lite){
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low,h:false};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high,h:true}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
   var BT=B.concat([p.bars[p.bars.length-1]]); // 닿은 자리는 진행 중인 봉까지 봄(BT). 뚫렸는지는 마감한 봉의 종가로만 판단(B)
   function raw(up){ // up: 봉 고점들이 모인 가격대(원래 저항) / 아니면 봉 저점들이 모인 가격대(원래 지지). 살아 있는 구간과, 방금 뚫려서 역할이 바뀐 구간을 함께 돌려줌
-    var pv=[],live=[],flip=[],i2;for(i2=0;i2<BT.length;i2++)pv.push({i:i2,v:up?BT[i2].high:BT[i2].low}); // 닿은 자리: 봉 하나하나의 저점(고점). 나란히 붙은 봉 여럿이 같은 자리에서 받친 것도 그대로 셈
+    var pv=[],live=[],flip=[],i2;for(i2=0;i2<n;i2++)pv.push({i:i2,v:up?B[i2].high:B[i2].low}); // 구간은 마감한 봉으로만 계산 → 봉이 마감할 때만 바뀜 (진행 중인 봉까지 넣으면 가격이 움직일 때마다 구간이 흔들림) // 닿은 자리: 봉 하나하나의 저점(고점). 나란히 붙은 봉 여럿이 같은 자리에서 받친 것도 그대로 셈
     pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
     function mk(g){var sum=0,mn=Infinity,mx=-Infinity;g.forEach(function(x){sum+=x.v;if(x.v<mn)mn=x.v;if(x.v>mx)mx=x.v});return {v:sum/g.length,n:g.length,pts:g,mn:mn,mx:mx,t0:BT[g[0].i].time}}
     function good(g){return g.length>=3} // 봉 셋 넘게 닿은 구간만
@@ -421,13 +421,15 @@ function autoDraw0(p,lite){
           if(fb>=0&&!back&&n-1-fb<=24){var z=mk(pre);z.fl=true;z.tb=B[fb].time;z.post=[];for(j=fb+1;j<BT.length;j++){if(up?BT[j].low<=z.mx:BT[j].high>=z.mn)z.post.push({i:j,v:up?BT[j].low:BT[j].high})}flip.push(z)}}}} // post: 뚫린 뒤 새 역할로 다시 닿은 봉들 (저항이 뚫려 지지가 됐으면 저점이 구간에 닿은 봉, 지지가 뚫려 저항이 됐으면 고점이 구간에 닿은 봉) // 뚫리기 전에 닿았던 구간 → 처음 닿은 자리에서 이어 그리되, 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지) 색으로
     return {live:live,flip:flip}}
   var RH=raw(true),RL=raw(false);
-  function near(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}
+  var ref=B[n-1].close,LV=BT[n]; // ref: 구간을 고를 때 기준 가격(직전 봉 종가 → 봉이 진행되는 동안 고른 구간이 바뀌지 않음). LV: 진행 중인 봉
+  function near(a,b){return Math.abs(a.v-ref)-Math.abs(b.v-ref)}
   function lap(x,o){return o.some(function(y){return Math.abs(x.v-y.v)<atr*0.8||(x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15)})} // 서로 너무 가까운 구간은 하나만
   function pick(live,flip){ // 그 역할로 봉 셋 넘게 닿은 구간만, 지금 가격에서 가까운 순으로 3개까지. 여기에 방금(24봉 안에) 뚫려 역할이 바뀐 구간을 가장 가까운 것 하나만 더함
-    var o=[],lim=Math.max(atr*14,last*0.1);live.filter(function(x){return Math.abs(x.v-last)<lim}).sort(near).forEach(function(x){var k=-1,c=0,j;for(j=0;j<o.length;j++){if(lap(x,[o[j]])){k=j;c++}}if(c===0){if(o.length<3)o.push(x)}else if(c===1&&x.n>o[k].n)o[k]=x}); // 가까운 순으로 3개. 너무 가까운 두 구간이 겹치면 더 많이 닿은 쪽을 남김
-    var f=flip.filter(function(x){return Math.abs(x.v-last)<lim&&!lap(x,o)}).sort(near)[0];if(f)o.push(f);return o}
-  pick(RH.live,RL.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 '+x.post.length+'회 지지 '+x.n+'회 ':'저항 '+x.n+'회 ')+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!x.fl})});(x.post||[]).forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:true})})});
-  pick(RL.live,RH.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 '+x.post.length+'회 저항 '+x.n+'회 ':'지지 '+x.n+'회 ')+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!!x.fl})});(x.post||[]).forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:false})})});
+    var o=[],lim=Math.max(atr*14,ref*0.1);live.filter(function(x){return Math.abs(x.v-ref)<lim}).sort(near).forEach(function(x){var k=-1,c=0,j;for(j=0;j<o.length;j++){if(lap(x,[o[j]])){k=j;c++}}if(c===0){if(o.length<3)o.push(x)}else if(c===1&&x.n>o[k].n)o[k]=x}); // 가까운 순으로 3개. 너무 가까운 두 구간이 겹치면 더 많이 닿은 쪽을 남김
+    var f=flip.filter(function(x){return Math.abs(x.v-ref)<lim&&!lap(x,o)}).sort(near)[0];if(f)o.push(f);return o}
+  function now(x,up){if(x.fl||!LV)return 0;var v=up?LV.high:LV.low;if(v>=x.mn&&v<=x.mx){p.srd.push({t:LV.time,v:v,up:up});return 1}return 0} // 진행 중인 봉의 고점(저점)이 구간 안에 있으면 한 번 더 셈 (구간 자리는 그대로)
+  pick(RH.live,RL.flip).forEach(function(x){var k=now(x,true);p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 '+x.post.length+'회 지지 '+x.n+'회 ':'저항 '+(x.n+k)+'회 ')+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!x.fl})});(x.post||[]).forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:true})})});
+  pick(RL.live,RH.flip).forEach(function(x){var k=now(x,false);p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 '+x.post.length+'회 저항 '+x.n+'회 ':'지지 '+(x.n+k)+'회 ')+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!!x.fl})});(x.post||[]).forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:false})})});
   if(lite)return;
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
