@@ -385,8 +385,8 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
     (p.srl||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),ya=p.cs.priceToCoordinate(d.hi),yb=p.cs.priceToCoordinate(d.lo);if(x===null||ya===null||yb===null)return; // 지지 · 저항: 닿은 자리들을 모두 담는 구간(띠)으로, 처음 닿은 자리에서 시작해 오른쪽 끝까지. 뚫려서 역할이 바뀐 구간은 뚫린 봉까지 원래 색, 그 뒤는 새 색
       var x0=Math.max(0,Math.round(x*hr)),top=Math.round(Math.min(ya,yb)*vr),h=Math.max(Math.round(3*vr),Math.round(Math.abs(yb-ya)*vr)),R=sc.bitmapSize.width,e=Math.max(1,Math.round(vr)),xb=x0;
       if(d.tb!==undefined){var q=ts.timeToCoordinate(d.tb);if(q!==null)xb=Math.max(x0,Math.round(q*hr))}
-      function band(a,b,up){if(b<=a)return;var rgb=up?'246,70,93':'46,189,133';c.fillStyle='rgba('+rgb+','+(d.n>=5?0.34:0.2)+')';c.fillRect(a,top,b-a,h);c.fillStyle='rgba('+rgb+',.95)';c.fillRect(a,top,b-a,e);c.fillRect(a,top+h-e,b-a,e)}
-      band(x0,xb,!d.up);band(xb,R,d.up)});
+      function band(a,b,up,past){if(b<=a)return;var rgb=up?'246,70,93':'46,189,133';if(!past){c.fillStyle='rgba('+rgb+','+(d.n>=5?0.34:0.2)+')';c.fillRect(a,top,b-a,h)}c.fillStyle='rgba('+rgb+','+(past?.55:.95)+')';c.fillRect(a,top,b-a,e);c.fillRect(a,top+h-e,b-a,e)} // past: 뚫리기 전의 지난 구간 → 바탕색 없이 위아래 선만
+      band(x0,xb,!d.up,true);band(xb,R,d.up)});
     (p.srd||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),y=p.cs.priceToCoordinate(d.v);if(x===null||y===null)return;c.beginPath();c.arc(x*hr,y*vr,3.2*hr,0,Math.PI*2);c.fillStyle=d.up?'#f6465d':'#2ebd85';c.fill();c.lineWidth=1.2*hr;c.strokeStyle='#fff';c.stroke()});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
