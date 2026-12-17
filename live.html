@@ -229,6 +229,9 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 .lvi .lx{font-size:11px;font-weight:700;color:#d8d4cd;background:#1f1f23;border-radius:6px;text-align:center;padding:3px 0}
 .lvi .ld{font-weight:700}.lvi .la{white-space:nowrap;font-weight:800;text-align:right}.lvi .lt{color:#6c6a65;font-size:11.5px;text-align:right;min-width:52px}
 .lvi.big{background:#ff7a1a14;border-radius:8px}
+.lvi.t10,.lvi.t30,.lvi.t50,.lvi.t100,.lvi.t300{border-radius:8px;margin:3px 0;border-bottom:0;border-left:3px solid #6c6a65;background:#ffffff0a}
+.lvi.t30{border-left-color:#3b82f6;background:#3b82f622}.lvi.t50{border-left-color:#a855f7;background:#a855f724}.lvi.t100{border-left-color:#ff7a1a;background:#ff7a1a2b}.lvi.t300{border-left-color:#ffd400;background:#ffd40038}
+.lvth button i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0;background:#6c6a65}.lvth button i.t30{background:#3b82f6}.lvth button i.t50{background:#a855f7}.lvth button i.t100{background:#ff7a1a}.lvth button i.t300{background:#ffd400}.lvth button.on i{outline:1.5px solid #150a02}
 @keyframes lvin{from{background:#ff7a1a33}to{background:transparent}}
 .lvh{margin-top:80px}
 .lvr{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
@@ -262,7 +265,8 @@ header nav{white-space:nowrap}header nav a{white-space:nowrap}
 var $=function(i){return document.getElementById(i)};
 var SY={BTC:{n:'비트코인',ct:0.01},ETH:{n:'이더리움',ct:0.1},XRP:{n:'리플',ct:100},SOL:{n:'솔라나',ct:1}};
 var TF=[['1m','1분',60],['5m','5분',300],['15m','15분',900],['1h','1시간',3600],['4h','4시간',14400],['1d','1일',86400]];
-var TH=[[100000,'10만'],[300000,'30만'],[500000,'50만'],[1000000,'100만']];
+var TH=[[100000,'10만'],[300000,'30만'],[500000,'50만'],[1000000,'100만'],[3000000,'300만']];
+function tier(v){return v>=3e6?'t300':v>=1e6?'t100':v>=5e5?'t50':v>=3e5?'t30':'t10'} // 금액 단계별 줄 색 (10만 · 30만 · 50만 · 100만 · 300만 이상)
 var EXN={BN:'바이낸스',OK:'OKX',BB:'바이비트',BG:'비트겟'};
 var sym='BTC',tf='15m',th=300000,KST=32400,gen=0,socks=[],timers=[];
 var panes=[],split=false,drawOn=true,vpOn=true,day=null,snd=false,actx=null,sndAt=0,marks=[],net=0,liqL=0,liqS=0,trN=0,MARK_MS=5000,MARK_MAX=3,SPLIT=['5m','15m','1h','4h'];
@@ -279,6 +283,7 @@ function btns(box,list,cur,fn){box.innerHTML='';list.forEach(function(x){var b=d
 btns($('lvSy'),Object.keys(SY).map(function(k){return [k,'[ '+SY[k].n+' ]']}),sym,function(k){sym=k;ev('sym_'+k);start()});
 btns($('lvTf'),TF,tf,function(k){tf=k;ev('tf_'+k);if(!split){panes[0].tf=k;panes[0].bars=[];loadBars(panes[0])}});
 btns($('lvTh'),TH.map(function(x){return [x[0],x[1]+' USDT 이상']}),th,function(k){th=k;ev('th_'+k)});
+[].forEach.call($('lvTh').children,function(b,i){var d=document.createElement('i');d.className=tier(TH[i][0]);b.insertBefore(d,b.firstChild)}); // 단추 앞 네모 = 그 단계의 줄 색
 [].forEach.call($('lvTab').children,function(b){b.onclick=function(){[].forEach.call($('lvTab').children,function(c){c.className=''});b.className='on';$('lvTr').hidden=b.dataset.t!=='tr';$('lvLq').hidden=b.dataset.t!=='lq';$('lvTh').style.display=b.dataset.t==='tr'?'':'none';ev('tab_'+b.dataset.t)}});
 
 function mkPane(t){
@@ -473,14 +478,14 @@ function fill(ex,buy,p,q,t){
 function row(box,html,cls){var e=box.querySelector('.lve');if(e)e.remove();var d=document.createElement('div');d.className='lvi'+(cls?' '+cls:'');d.innerHTML=html;box.insertBefore(d,box.firstChild);while(box.children.length>80)box.removeChild(box.lastChild)}
 function big(ex,buy,v,p,t){
   net+=buy?v:-v;trN++;$('sNet').textContent=(net>=0?'+':'−')+amt(net)+' USDT';$('sNet').className=net>=0?'up':'dn';
-  row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',v>=th*3?'big':'');
+  row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',tier(v));
   fly(buy,v,p);pop(buy,v>=th*3);
 }
 function liq(ex,longLiq,v,p,t){
   if(!(v>0))return;if(longLiq)liqL+=v;else liqS+=v;
   $('sLiq').innerHTML='<em class="dn" style="font-style:normal">롱 '+amt(liqL)+'</em> · <em class="up" style="font-style:normal">숏 '+amt(liqS)+'</em>';
   if(v<10000)return;
-  row($('lvLq'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(longLiq?'dn':'up')+'">'+(longLiq?'롱':'숏')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',v>=500000?'big':'');
+  row($('lvLq'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(longLiq?'dn':'up')+'">'+(longLiq?'롱':'숏')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',tier(v));
 }
 
 function sock(url,sub,onmsg,ping){
