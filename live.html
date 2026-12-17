@@ -333,7 +333,8 @@ function loadBars(p){
 }
 function upBar(p,b){
   if(!p.bars.length)return;var l=p.bars[p.bars.length-1];
-  if(b.time===l.time)p.bars[p.bars.length-1]=b;else if(b.time>l.time){p.bars.push(b);setTimeout(function(){autoDraw(p)},0)}else return;
+  if(b.time===l.time){p.bars[p.bars.length-1]=b;var nw=Date.now();if(!p.adT||nw-p.adT>5000){p.adT=nw;setTimeout(function(){autoDraw(p)},0)}} // 진행 중인 봉이 움직이는 동안에도 5초마다 작도를 다시 계산 (지금 봉이 찍은 저점 · 고점도 바로 반영)
+  else if(b.time>l.time){p.bars.push(b);p.adT=Date.now();setTimeout(function(){autoDraw(p)},0)}else return;
   p.cs.update(b);p.vs.update(vbar(b));
 }
 function tick(v){ // 체결가로 마지막 봉을 바로 움직임
@@ -401,22 +402,23 @@ function autoDraw0(p){
   // 지지 · 저항: 저항은 작은 고점이, 지지는 작은 저점이 좁은 폭 안에 두 번 넘게 모인 가격대. 종가로 뚫리면 역할이 바뀜(지지 → 저항, 저항 → 지지). 뚫린 뒤 종가로 되돌아오면 지움
   var tol=atr*0.4,brk=atr*0.3,lo=null,hi2=null; // tol: 한 구간으로 묶는 폭 (좁게: 닿은 자리가 모두 구간 안에 보이도록)
   for(i=n-40;i<n;i++){if(!lo||B[i].low<lo.v)lo={i:i,v:B[i].low,h:false};if(!hi2||B[i].high>hi2.v)hi2={i:i,v:B[i].high,h:true}} // 아직 꺾임이 확정되지 않은 최근 저점 · 고점도 후보에 넣음
+  var BT=B.concat([p.bars[p.bars.length-1]]); // 닿은 자리는 진행 중인 봉까지 봄(BT). 뚫렸는지는 마감한 봉의 종가로만 판단(B)
   function raw(up){ // up: 고점들이 모인 가격대(원래 저항) / 아니면 저점들이 모인 가격대(원래 지지). 살아 있는 구간과, 뚫려서 역할이 바뀐 구간을 함께 돌려줌
-    var pv=touches(B,2,up),ex=up?hi2:lo,live=[],flip=[]; // 닿은 자리: 양옆 두 봉보다 더 내려간 저점(더 올라간 고점). 옆으로 다지는 구간에서 꼬리로 여러 번 받친 자리도 하나하나 셈
+    var pv=touches(BT,2,up),ex=up?hi2:lo,live=[],flip=[]; // 닿은 자리: 양옆 두 봉보다 더 내려간 저점(더 올라간 고점). 옆으로 다지는 구간에서 꼬리로 여러 번 받친 자리도 하나하나 셈
     if(!pv.some(function(y){return y.i===ex.i}))pv.push(ex);pv.sort(function(a,b){return a.v-b.v});var rest=pv.slice();
     function mk(g,t0){var sum=0,mn=Infinity,mx=-Infinity;g.forEach(function(x){sum+=x.v;if(x.v<mn)mn=x.v;if(x.v>mx)mx=x.v});return {v:sum/g.length,n:g.length,pts:g,mn:mn,mx:mx,t0:t0}}
     function uniq(a){var g=[];a.forEach(function(x){if(!g.some(function(y){return x.i-y.i<=2}))g.push(x)});return g} // 붙은 봉 둘이 같은 자리를 찍은 것은 한 번으로
     while(rest.length){var best=null,a,b2;for(a=0;a<rest.length;a++){b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}} // 폭 안에 가장 많이 모인 가격대부터 차례로
       if(best.n<2)break;var g0=rest.splice(best.a,best.n).sort(function(x,y){return x.i-y.i}),v0=0,lb=-1,j;g0.forEach(function(x){v0+=x.v});v0/=g0.length;
       for(j=n-1;j>=0;j--){if(up?B[j].close>v0+brk:B[j].close<v0-brk){lb=j;break}} // 마지막으로 이 구간을 종가로 뚫은 봉
-      var g=uniq(g0.filter(function(x){return x.i>lb}));if(g.length>=2)live.push(mk(g,B[g[0].i].time)); // 뚫린 뒤에 다시 두 번 넘게 닿았으면 원래 역할 그대로
+      var g=uniq(g0.filter(function(x){return x.i>lb}));if(g.length>=2)live.push(mk(g,BT[g[0].i].time)); // 뚫린 뒤에 다시 두 번 넘게 닿았으면 원래 역할 그대로
       if(lb>=0){var back=false;for(j=lb+1;j<n;j++){if(up?B[j].close<v0-brk:B[j].close>v0+brk){back=true;break}} // 뚫린 뒤 종가로 되돌아온 적이 있으면 역할 바뀜은 없던 일
         var pre=uniq(g0.filter(function(x){return x.i<lb}));if(!back&&pre.length>=2){var z=mk(pre,B[lb].time);z.fl=true;flip.push(z)}}} // 뚫리기 전에 두 번 넘게 닿았던 구간 → 뚫린 봉부터 반대 역할(지지였으면 저항, 저항이었으면 지지)
     return {live:live,flip:flip}}
   var RH=raw(true),RL=raw(false);
   function pick(list){var o=[];list.filter(function(x){return Math.abs(x.v-last)<Math.max(atr*14,last*0.1)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 구간은 뺌
-  pick(RH.live.concat(RL.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 전환 ':'저항 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
-  pick(RL.live.concat(RH.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 전환 ':'지지 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
+  pick(RH.live.concat(RL.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 전환 ':'저항 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:true})})});
+  pick(RL.live.concat(RH.flip)).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 전환 ':'지지 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:false})})});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
     var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
