@@ -284,7 +284,7 @@ btns($('lvTh'),TH.map(function(x){return [x[0],x[1]+' USDT 이상']}),th,functio
 function mkPane(t){
   var w=document.createElement('div');w.className='lvp';w.innerHTML='<span class="lvpt"></span><div class="lvfx"></div><button type="button" class="lvau" hidden>자동 맞춤</button><div class="lvvp"></div><div class="lvbx"></div><div class="lvpc"></div>';$('lvCharts').appendChild(w);
   var ch=LightweightCharts.createChart(w.lastChild,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#a3a09a',fontFamily:"'Pretendard','Malgun Gothic',sans-serif"},grid:{vertLines:{color:'#17171a'},horzLines:{color:'#17171a'}},rightPriceScale:{borderColor:'#2a2a2e'},timeScale:{borderColor:'#2a2a2e',timeVisible:true,secondsVisible:false,rightOffset:6},crosshair:{mode:0},localization:{locale:'ko-KR'},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true}});
-  var p={tf:t,el:w,chart:ch,bars:[],fx:w.children[1],au:w.children[2],vp:w.children[3],bx:w.children[4],bxd:[],srd:[],pl:[],tl:[],vr:[],vpd:null};
+  var p={tf:t,el:w,chart:ch,bars:[],fx:w.children[1],au:w.children[2],vp:w.children[3],bx:w.children[4],bxd:[],srd:[],srl:[],pl:[],tl:[],vr:[],vpd:null};
   // 차트를 한 번 잡으면 자동 맞춤을 풀어 위아래·좌우로 자유롭게 움직임. '자동 맞춤'을 누르면 다시 따라감
   function free(){if(p.free)return;p.free=true;ch.priceScale('right').applyOptions({autoScale:false});p.au.hidden=false}
   w.lastChild.addEventListener('pointerdown',free);
@@ -375,13 +375,14 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
     p.bxd.forEach(function(x){var x0=ts.timeToCoordinate(x.t0),x1=ts.timeToCoordinate(x.t1),ya=p.cs.priceToCoordinate(x.hi);if(x0===null||x1===null||ya===null)return; // 박스 글자: 선들보다 위층에, 막힌 바탕 위에 (추세선이 글자 위를 지나가면 깨져 보였음)
       c.font='700 '+Math.round(13*vr)+"px 'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";c.textBaseline='middle';var tx=x.tx,bw=(x1-x0-4)*hr,pd=6*hr;if(c.measureText(tx).width+pd*2>bw)tx='박스';var tw=c.measureText(tx).width;if(tw+pd*2>bw)return;
       var th=Math.round(20*vr),lx=Math.round(x0*hr),ly=Math.round(ya*vr)-th;c.fillStyle='#1c130b';c.fillRect(lx,ly,Math.round(tw+pd*2),th);c.strokeStyle='rgba(255,122,26,.75)';c.lineWidth=Math.max(1,Math.round(hr));c.strokeRect(lx,ly,Math.round(tw+pd*2),th);c.fillStyle='#ffb07a';c.fillText(tx,lx+pd,ly+th/2+hr*0.5)});
+    (p.srl||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),y=p.cs.priceToCoordinate(d.v);if(x===null||y===null)return;var w=Math.max(1,Math.round(d.w*vr)),yy=Math.round(y*vr)-Math.floor(w/2);c.fillStyle=d.up?'#f6465d':'#2ebd85';c.fillRect(Math.max(0,x*hr),yy,sc.bitmapSize.width-Math.max(0,x*hr),w)}); // 지지 · 저항선: 처음 닿은 자리에서 시작해 오른쪽 끝까지
     (p.srd||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),y=p.cs.priceToCoordinate(d.v);if(x===null||y===null)return;c.beginPath();c.arc(x*hr,y*vr,4.2*hr,0,Math.PI*2);c.fillStyle=d.up?'#f6465d':'#2ebd85';c.fill();c.lineWidth=1.6*hr;c.strokeStyle='#fff';c.stroke()});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
   try{p.cs.attachPrimitive(prim)}catch(e){}return prim;
 }
 function lw(n){return n>=5?3:1} // 5회 넘게 닿은 선만 굵게
-function clearDraw(p){p.bxd=[];p.vpd=null;p.srd=[];p.pl.forEach(function(l){try{p.cs.removePriceLine(l)}catch(e){}});p.pl=[];p.tl.forEach(function(x){try{p.chart.removeSeries(x)}catch(e){}});p.tl=[]}
+function clearDraw(p){p.bxd=[];p.vpd=null;p.srd=[];p.srl=[];p.pl.forEach(function(l){try{p.cs.removePriceLine(l)}catch(e){}});p.pl=[];p.tl.forEach(function(x){try{p.chart.removeSeries(x)}catch(e){}});p.tl=[]}
 function pivots(B,k,hi){var o=[],n=B.length;for(var i=k;i<n-k;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=i+k;j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v,h:!!hi})}return o}
 function autoDraw(p){autoDraw0(p);if(p.prim&&p.prim.req)p.prim.req()}
 function autoDraw0(p){
@@ -401,8 +402,8 @@ function autoDraw0(p){
       var g=[];g0.forEach(function(x){if(x.i>lb&&!g.some(function(y){return x.i-y.i<=2}))g.push(x)}); // 뚫린 뒤에 닿은 자리만, 붙은 봉 둘은 한 번으로
       if(g.length<2)continue;var sum=0;g.forEach(function(x){sum+=x.v});cl.push({v:sum/g.length,n:g.length,pts:g})}
     var o=[];cl.filter(function(x){return Math.abs(x.v-last)<Math.max(atr*14,last*0.1)&&(up?x.v>last+atr*0.3:x.v<last-atr*0.3)}).sort(function(a,b){return b.n-a.n||Math.abs(a.v-last)-Math.abs(b.v-last)}).forEach(function(x){if(o.length>=3)return;if(o.some(function(y){return Math.abs(y.v-x.v)<atr*0.9}))return;o.push(x)});return o} // 많이 닿은 순으로(같으면 가까운 순) 3개, 서로 너무 붙은 선은 뺌
-  levels(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
-  levels(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}));x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
+  levels(true).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:'저항 '+x.n+'회 '+px(x.v)}));p.srl.push({t:B[x.pts[0].i].time,v:x.v,up:true,w:lw(x.n)});x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:true})})});
+  levels(false).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:'지지 '+x.n+'회 '+px(x.v)}));p.srl.push({t:B[x.pts[0].i].time,v:x.v,up:false,w:lw(x.n)});x.pts.forEach(function(q){p.srd.push({t:B[q.i].time,v:q.v,up:false})})});
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
     var P=pivots(A,7,hi),m=A.length,got=[],sec=tfSec(p.tf);
