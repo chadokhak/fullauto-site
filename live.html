@@ -424,7 +424,7 @@ function autoDraw0(p,lite){
   function near(a,b){return Math.abs(a.v-last)-Math.abs(b.v-last)}
   function lap(x,o){return o.some(function(y){return Math.abs(x.v-y.v)<atr*0.8||(x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15)})} // 서로 너무 가까운 구간은 하나만
   function pick(live,flip){ // 그 역할로 봉 셋 넘게 닿은 구간만, 지금 가격에서 가까운 순으로 3개까지. 여기에 방금(24봉 안에) 뚫려 역할이 바뀐 구간을 가장 가까운 것 하나만 더함
-    var o=[],lim=Math.max(atr*14,last*0.1);live.filter(function(x){return Math.abs(x.v-last)<lim}).sort(near).forEach(function(x){if(o.length<3&&!lap(x,o))o.push(x)});
+    var o=[],lim=Math.max(atr*14,last*0.1);live.filter(function(x){return Math.abs(x.v-last)<lim}).sort(near).forEach(function(x){var k=-1,c=0,j;for(j=0;j<o.length;j++){if(lap(x,[o[j]])){k=j;c++}}if(c===0){if(o.length<3)o.push(x)}else if(c===1&&x.n>o[k].n)o[k]=x}); // 가까운 순으로 3개. 너무 가까운 두 구간이 겹치면 더 많이 닿은 쪽을 남김
     var f=flip.filter(function(x){return Math.abs(x.v-last)<lim&&!lap(x,o)}).sort(near)[0];if(f)o.push(f);return o}
   pick(RH.live,RL.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#f6465d',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'저항 전환 ':'저항 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:true,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!x.fl})})});
   pick(RL.live,RH.flip).forEach(function(x){p.pl.push(p.cs.createPriceLine({price:x.v,color:'#2ebd85',lineWidth:lw(x.n),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:(x.fl?'지지 전환 ':'지지 ')+x.n+'회 '+px(x.v)}));p.srl.push({t:x.t0,tb:x.tb,lo:x.mn,hi:x.mx,up:false,n:x.n});x.pts.forEach(function(q){p.srd.push({t:BT[q.i].time,v:q.v,up:!!x.fl})})});
