@@ -458,7 +458,7 @@ function lw(n){return n>=5?3:1} // 5회 넘게 닿은 선만 굵게
 function clearDraw(p,lite){p.vpd=null;p.srd=[];p.srl=[];p.pl.forEach(function(l){try{p.cs.removePriceLine(l)}catch(e){}});p.pl=[];if(lite)return;p.bxd=[];p.tl.forEach(function(x){try{p.chart.removeSeries(x)}catch(e){}});p.tl=[]} // lite: 봉이 움직이는 동안의 가벼운 갱신 → 추세선 · 박스는 그대로 두고 지지 · 저항 · 매물대만 다시 계산
 function pivots(B,k,hi){var o=[],n=B.length;for(var i=k;i<n-k;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=i+k;j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v,h:!!hi})}return o}
 function touches(B,k,hi){var o=[],n=B.length;for(var i=k;i<n;i++){var v=hi?B[i].high:B[i].low,ok=true;for(var j=i-k;j<=Math.min(n-1,i+k);j++){if(j===i)continue;if(hi?B[j].high>v:B[j].low<v){ok=false;break}}if(ok)o.push({i:i,v:v,h:!!hi})}return o} // 닿은 자리: 양옆 두 봉보다 더 올라간 고점(더 내려간 저점). 방금 마감한 봉들은 오른쪽 봉이 모자라도 지금까지의 봉으로 판단 → 최근에 닿은 자리도 바로 셈
-var ZR=1000,ZG=150,ZX=300; // 구간 장부의 기준 시각: ZG봉마다 한 번 옮기고, 지금보다 적어도 ZR봉 앞에서 시작 (기준 시각이 달라도 같은 구간이 나오도록 충분히 길게 진행). ZX: 가격이 이 봉 수만큼 오지 않은 구간은 지움
+var ZR=1000,ZG=150,ZX=300,ZW=0.2; // 구간 장부의 기준 시각: ZG봉마다 한 번 옮기고, 지금보다 적어도 ZR봉 앞에서 시작 (기준 시각이 달라도 같은 구간이 나오도록 충분히 길게 진행). ZX: 가격이 이 봉 수만큼 오지 않은 구간은 지움. ZW: 구간의 최소 두께(평균 변동폭의 몇 배)
 function zStep(p,A,i){ // 마감한 봉 A[i]까지 보고 구간 장부(p.zr)를 한 봉 진행. 쓰는 것은 그 봉까지의 최근 300봉뿐 → 같은 봉 자료면 항상 같은 결과
   var B=A.slice(Math.max(0,i-299),i+1),n=B.length,atr=0,k;if(n<60){p.zr=p.zr||[];return}
   for(k=n-14;k<n;k++)atr+=Math.max(B[k].high-B[k].low,Math.abs(B[k].high-B[k-1].close),Math.abs(B[k].low-B[k-1].close));atr/=14;if(!(atr>0)){p.zr=p.zr||[];return}
@@ -481,6 +481,8 @@ function zStep(p,A,i){ // 마감한 봉 A[i]까지 보고 구간 장부(p.zr)를
   function mid(z){return (z.mn+z.mx)/2}
   function nearZ(x,y){return Math.abs(mid(x)-ref)-Math.abs(mid(y)-ref)||x.mn-y.mn}
   function lapZ(x,list){return list.some(function(y){return Math.abs(mid(x)-mid(y))<atr*0.8||(x.mn<=y.mx+atr*0.15&&x.mx>=y.mn-atr*0.15)})} // 이미 있는 구간과 겹치거나 너무 가까운지
+  function fat(x){var w=atr*ZW,c=(x.mn+x.mx)/2;if(x.mx-x.mn<w){x.mn=c-w/2;x.mx=c+w/2}return x} // 구간의 최소 두께: 닿은 자리들이 거의 같은 값이라 선처럼 얇게 잡힌 구간은 가운데를 기준으로 넓힘 (얇으면 몇 달러 차이로도 닿은 것이 안 세어짐)
+  RH.live.forEach(fat);RH.flip.forEach(fat);RL.live.forEach(fat);RL.flip.forEach(fat);
   // 한 번 장부에 오른 구간은 자리(위 · 아래 끝, 시작점)를 다시 계산하지 않음. 바뀌는 것은 ① 봉이 구간 밖에서 마감해 역할이 바뀔 때 ② 역할이 바뀐 구간이 다시 뚫려 없어질 때 ③ 겹치지 않는 새 구간이 더해질 때뿐
   if(!p.zr){p.zr=[];
     var seed=function(live,flip,up){var o=[];live.concat(flip).filter(function(x){return Math.abs(mid(x)-ref)<lim}).sort(nearZ).forEach(function(x){if(!lapZ(x,o)&&!lapZ(x,p.zr))o.push({up:up,mn:x.mn,mx:x.mx,t0:x.t0,tb:x.tb,lt:b.time})});o.forEach(function(z){p.zr.push(z)})};
