@@ -493,6 +493,21 @@ function zStep(p,A,i){ // 마감한 봉 A[i]까지 보고 구간 장부(p.zr)를
     return Math.abs(mid(z)-ref)<lim*2&&(b.time-z.lt)<=ZX*(b.time-B[n-2].time)}); // 너무 멀어진 구간, 오랫동안 가격이 오지 않은 구간은 지움
   RH.live.map(function(x){return {up:true,mn:x.mn,mx:x.mx,t0:x.t0,lt:b.time}}).concat(RL.live.map(function(x){return {up:false,mn:x.mn,mx:x.mx,t0:x.t0,lt:b.time}})).filter(function(z){return Math.abs(mid(z)-ref)<lim}).sort(nearZ).forEach(function(z){if(p.zr.length<40&&!lapZ(z,p.zr))p.zr.push(z)}); // 새 구간은 이미 있는 구간과 겹치지 않을 때만 더함
 }
+var ZO=9000; // 예전 구간: 위(저항)나 아래(지지)에 구간이 하나도 없을 때 받아 둔 봉보다 이만큼 더 앞의 봉까지 거슬러 올라가 찾음
+function oldLoad(p,To,key){ // 받아 둔 봉보다 앞의 봉을 기준 시각(To)까지 차례로 받아 둠. 같은 기준 시각이면 한 번만
+  if(p.olk===key||!p.bars.length)return;p.olk=key;var g=gen,s=sym,t=p.tf,acc=[],end=(p.bars[0].time-KST)*1000-1,stop=(To-KST)*1000,n=0;
+  function fin(){p.old={key:key,bars:acc.filter(function(b){return b.time>=To})};autoDraw(p,true)}
+  (function next(){if(n++>=Math.ceil(ZO/1500)+1){fin();return}
+    get('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'USDT&interval='+t+'&limit=1500&endTime='+end).then(function(a){
+      if(g!==gen||t!==p.tf||panes.indexOf(p)<0||p.olk!==key)return;if(!a.length){fin();return}
+      acc=a.map(toBar).concat(acc);end=a[0][0]-1;if(a[0][0]<=stop||a.length<1500)fin();else next()}).catch(function(){setTimeout(function(){if(p.olk===key)p.olk=null},30000)})})()}
+function oldZ(H,up,ref,atr,lim){ // 지금 가격 위(up: 저항) 또는 아래(지지)에서, 예전에 꺾인 자리(고점 · 저점)가 둘 넘게 모였던 가격대를 가까운 것부터 둘까지
+  var tol=atr*0.4,rest=pivots(H,7,true).concat(pivots(H,7,false)).filter(function(x){return up?(x.v>ref&&x.v<ref+lim):(x.v<ref&&x.v>ref-lim)}).sort(function(a,b){return a.v-b.v||a.i-b.i}),out=[],pick=[];
+  while(rest.length){var best=null,a,b2=0;for(a=0;a<rest.length;a++){if(b2<a)b2=a;while(b2+1<rest.length&&rest[b2+1].v-rest[a].v<=tol)b2++;if(!best||b2-a+1>best.n)best={a:a,n:b2-a+1}}
+    if(best.n<2)break;var g=rest.splice(best.a,best.n),mn=g[0].v,mx=g[g.length-1].v,w=atr*ZW,c=(mn+mx)/2,t0=Infinity;if(mx-mn<w){mn=c-w/2;mx=c+w/2}
+    g.forEach(function(x){if(H[x.i].time<t0)t0=H[x.i].time});if(up?mn>ref:mx<ref)out.push({mn:mn,mx:mx,t0:t0})}
+  out.sort(function(x,y){return Math.abs((x.mn+x.mx)/2-ref)-Math.abs((y.mn+y.mx)/2-ref)||x.mn-y.mn});
+  out.forEach(function(z){if(pick.length<2&&!pick.some(function(y){return z.mn<=y.mx+atr*0.8&&z.mx>=y.mn-atr*0.8}))pick.push(z)});return pick}
 function autoDraw(p,lite){var ts=p.chart.timeScale(),r=null;if(p.tl.length){try{r=ts.getVisibleLogicalRange()}catch(e){}}autoDraw0(p,lite);if(r&&!lite){try{ts.setVisibleLogicalRange(r)}catch(e){}}if(p.prim&&p.prim.req)p.prim.req()} // 추세선을 지웠다 다시 그리면 보고 있던 자리가 옆으로 밀려서, 보던 범위를 기억했다가 되돌림
 function autoDraw0(p,lite){
   if(panes.indexOf(p)<0)return;clearDraw(p,lite);var poc=calcVP(p);if(poc)p.pl.push(p.cs.createPriceLine({price:poc,color:'#b28cff',lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'매물대'}));if(!drawOn)return;
@@ -520,6 +535,18 @@ function autoDraw0(p,lite){
       var nm=up?'저항 ':'지지 ',ot=up?'지지 ':'저항 ',ttl=fl?nm+post+'회 '+ot+pre+'회 ':nm+cnt+'회 ',k=fl?pre:cnt;
       p.pl.push(p.cs.createPriceLine({price:mid(z),color:up?'#f6465d':'#2ebd85',lineWidth:lw(k),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:ttl.trim()}));
       p.srl.push({t:z.t0,tb:z.tb,lo:z.mn,hi:z.mx,up:up,n:k,tt:ttl.trim()})})});
+  // 예전 구간: 위쪽에 저항이, 또는 아래쪽에 지지가 하나도 없으면(가격이 최근 범위를 벗어난 자리) 더 앞의 봉에서 그 가격대의 구간을 가져와 '예전 저항 · 예전 지지'로 그림
+  var need=[true,false].filter(function(up){return !p.srl.some(function(d){return d.up===up&&(up?d.hi>last:d.lo<last)})}); // 지금 가격보다 위에 있는 저항(아래에 있는 지지)이 하나도 없는 쪽
+  if(need.length){var To=Ta-ZO*sec0,ok=sym+'|'+p.tf+'|'+To;
+    if(!p.old||p.old.key!==ok)oldLoad(p,To,ok);
+    else{var t1=A[0].time,Hs=p.old.bars.filter(function(b){return b.time<t1}).concat(A);
+      need.forEach(function(up){oldZ(Hs,up,up?Math.max(ref,last):Math.min(ref,last),atr,lim).forEach(function(z){var r=0,o=0,j,b;
+        for(j=0;j<Hs.length;j++){b=Hs[j];if(b.time<z.t0)continue;
+          if(tch(z,b,up)){r++;if(b.time>=t1)p.srd.push({t:b.time,v:up?b.high:b.low,up:up})}
+          else if(tch(z,b,!up)){o++;if(b.time>=t1)p.srd.push({t:b.time,v:up?b.low:b.high,up:!up})}}
+        var tt='예전 '+(up?'저항 ':'지지 ')+r+'회'+(o?' '+(up?'지지 ':'저항 ')+o+'회':'');
+        p.pl.push(p.cs.createPriceLine({price:mid(z),color:up?'#f6465d':'#2ebd85',lineWidth:lw(r+o),lineStyle:0,lineVisible:false,axisLabelVisible:true,title:tt}));
+        p.srl.push({t:Math.max(z.t0,t1),lo:z.mn,hi:z.mx,up:up,n:r+o,tt:tt,old:true})})})}}
   if(lite)return;
   // 추세선: 최근 저점 둘을 이은 상승 추세선, 최근 고점 둘을 이은 하락 추세선 (그 사이 봉이 선을 넘지 않은 것만)
   function trend(hi){ // 지난 추세선도 함께: 꺾인 자리 둘을 잇고, 봉이 선을 넘어선 자리에서 끝냄. 아직 안 깨진 선은 40봉 앞까지 이어 그음
