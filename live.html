@@ -446,9 +446,10 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
     var lbx=p.bars.length?ts.timeToCoordinate(p.bars[p.bars.length-1].time):null,RW=sc.bitmapSize.width,twM=0,lwM=0; // 구간마다 가격 범위(아래 끝 ~ 위 끝)를 적음: 마지막 봉과 오른쪽 라벨 사이 빈칸 가운데에. 빈칸이 좁으면(휴대폰 등) 왼쪽 끝에. 선 · 점에 묻히지 않게 맨 위에, 어두운 바탕을 깔고 적음
     c.font='600 '+Math.round(12*vr)+"px 'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";c.textBaseline='middle';c.textAlign='left';
     (p.srl||[]).forEach(function(d){d.rt=px(d.lo)+' ~ '+px(d.hi);twM=Math.max(twM,c.measureText(d.rt).width);lwM=Math.max(lwM,c.measureText(d.tt||'').width)});
-    var xR=RW-lwM-34*hr,xL=(lbx===null?0:lbx*hr)+30*hr,room=xR-xL>=twM,cx=room?(xL+xR-twM)/2:6*hr;
+    var mob=RW/hr<=700||!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches); // 휴대폰: 가격 범위 글자는 항상 차트 왼쪽 끝에 (봉을 가리지 않게)
+    var xR=RW-lwM-34*hr,xL=(lbx===null?0:lbx*hr)+30*hr,room=!mob&&xR-xL>=twM,cx=room?(xL+xR-twM)/2:6*hr;
     (p.srl||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),ya=p.cs.priceToCoordinate(d.hi),yb=p.cs.priceToCoordinate(d.lo);if(x===null||ya===null||yb===null)return;
-      var tw=c.measureText(d.rt).width,tx=cx,cy=Math.round((ya+yb)/2*vr),bh=Math.round(16*vr);if(!room&&x*hr+6*hr>tx)tx=Math.min(x*hr+6*hr,Math.max(6*hr,xR-tw)); // 띠가 화면 중간에서 시작하면 띠 안쪽으로
+      var tw=c.measureText(d.rt).width,tx=cx,cy=Math.round((ya+yb)/2*vr),bh=Math.round(16*vr);if(!mob&&!room&&x*hr+6*hr>tx)tx=Math.min(x*hr+6*hr,Math.max(6*hr,xR-tw)); // 띠가 화면 중간에서 시작하면 띠 안쪽으로
       c.fillStyle='rgba(12,12,14,.82)';c.fillRect(Math.round(tx-4*hr),cy-Math.round(bh/2),Math.round(tw+8*hr),bh);c.fillStyle='rgba(255,255,255,.96)';c.fillText(d.rt,tx,cy+Math.round(vr*0.5))});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
