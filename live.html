@@ -406,8 +406,10 @@ function loadBars(p,keep){ // keep: 보고 있던 자리를 그대로 둠 (빠�
 function upBar(p,b){
   if(!p.bars.length)return;var l=p.bars[p.bars.length-1];
   if(b.time===l.time){p.bars[p.bars.length-1]=b;var nw=Date.now();if(!p.adT||nw-p.adT>5000){p.adT=nw;setTimeout(function(){autoDraw(p,true)},0)}} // 진행 중인 봉이 움직이는 동안에도 5초마다 작도를 다시 계산 (지금 봉이 찍은 저점 · 고점도 바로 반영)
-  else if(b.time>l.time){p.bars.push(b);p.adT=Date.now();setTimeout(function(){autoDraw(p)},0)}else return;
+  else if(b.time>l.time){var q0=null;if(p.free){try{q0={r:p.chart.timeScale().getVisibleLogicalRange(),pi:p.bars.length-1}}catch(e){}}p.bars.push(b);p.adT=Date.now();setTimeout(function(){autoDraw(p)},0)}else return;
   p.cs.update(b);p.vs.update(vbar(b));
+  // 화면을 직접 잡아 고정해 둔 상태에서는 새 봉이 생겨도 화면이 안 따라가고 멈춰 있었음 → 마지막 봉을 보고 있었다면 봉 한 개만큼 같이 밀어서 크기·가격 범위는 그대로 두고 새 봉을 따라감
+  if(q0&&q0.r&&q0.r.to>=q0.pi-0.5){try{var r1=p.chart.timeScale().getVisibleLogicalRange();if(r1&&Math.abs(r1.from-q0.r.from)<0.01)p.chart.timeScale().setVisibleLogicalRange({from:q0.r.from+1,to:q0.r.to+1})}catch(e){}}
 }
 function syncBars(p,arr){ // 1분마다 거래소 값으로 다시 맞춤. 마감한 봉 값이 체결가로 만든 값과 다르거나 빠진 봉이 있으면 고쳐 넣음 → 오래 켜 둔 창과 방금 연 창의 봉 자료가 같아야 지지 · 저항 구간도 같게 나옴
   if(!p.bars.length||!arr.length)return;var sec=tfSec(p.tf),l=p.bars[p.bars.length-1],chV=false,chP=false,j,m;
