@@ -640,7 +640,6 @@ function pop(buy,bigOne){ // 효과음: 두 음 '띠링' (매수는 올라가고
 // 지지 · 저항 알림음: 화면에 그려진 구간에 가격이 닿을 때와 넘길 때 각각 다른 소리
 // 지지 닿음 = 낮은 두 음이 올라감 · 지지 이탈 = 내려가는 4음 · 저항 닿음 = 높은 두 음이 내려감 · 저항 돌파 = 올라가는 '띠리링' 4음
 var zs={},zsAt=0;
-var ZSND={st:{f:[329.63,440],w:'sine',d:0.12,l:0.3},rt:{f:[987.77,783.99],w:'sine',d:0.12,l:0.3},rb:{f:[1046.5,1318.5,1568,2093],w:'sine',d:0.075,l:0.5},sb:{f:[784,622.25,523.25,392],w:'triangle',d:0.075,l:0.5}};
 function zoneSnd(v){
   if(!snd||Date.now()<warm)return;
   var now=Date.now(),seen={},best='',pr={st:1,rt:1,sb:2,rb:2};
@@ -657,14 +656,18 @@ function zoneSnd(v){
   Object.keys(zs).forEach(function(k){if(!seen[k]&&Object.keys(zs).length>60)delete zs[k]});
   if(best&&now-zsAt>1200){zsAt=now;zPlay(best)}
 }
-function zPlay(k){
-  var c=ZSND[k],tv=document.documentElement.classList.contains('tv'),pk=tv?0.95:0.6,i;
+function zPlay(k){ // 닿음: 종소리 두 번 (지지는 낮게 · 저항은 높게) / 지지 이탈: 쭉 내려가는 소리 / 저항 돌파: 쭉 올라가며 끝에 종소리
+  var pk=document.documentElement.classList.contains('tv')?0.95:0.6;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
     var t0=actx.currentTime;
-    for(i=0;i<c.f.length;i++){var t=t0+i*c.d,o=actx.createOscillator(),g=actx.createGain(),last=i===c.f.length-1;
-      o.type=c.w;o.frequency.setValueAtTime(c.f[i],t);
-      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+(last?c.l:0.16));
-      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+(last?c.l:0.16)+0.02)}}catch(e){}
+    var bell=function(f,t,d){[[1,0.57],[2.76,0.29],[5.4,0.14]].forEach(function(q){var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f*q[0],t);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk*q[1],t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+0.02)})};
+    var sweep=function(f0,f1,t,d){var o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.03);g.gain.setValueAtTime(pk,t+d*0.6);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+0.1)};
+    if(k==='st'){bell(261.63,t0,0.45);bell(261.63,t0+0.14,0.45)}
+    else if(k==='rt'){bell(1174.66,t0,0.45);bell(1174.66,t0+0.14,0.45)}
+    else if(k==='sb'){sweep(900,150,t0,0.6);bell(110,t0+0.5,0.5)}
+    else{sweep(400,1800,t0,0.45);bell(2093,t0+0.42,0.6)}}catch(e){}
 }
 function sndBtn(){$('lvSd').className=snd?'on':'';$('lvSd').setAttribute('aria-checked',snd?'true':'false')}
 $('lvSd').onclick=function(){snd=!snd;try{localStorage.setItem('lvSnd',snd?'1':'0')}catch(e){}sndBtn();if(snd)pop(true);ev('sound_'+(snd?'on':'off'))};
