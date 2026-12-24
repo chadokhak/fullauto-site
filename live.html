@@ -656,26 +656,16 @@ function zoneSnd(v){
   Object.keys(zs).forEach(function(k){if(!seen[k]&&Object.keys(zs).length>60)delete zs[k]});
   if(best&&now-zsAt>1200){zsAt=now;zPlay(best)}
 }
-var zbus=null,znb=null,zkb=null;
-function zPlay(k){ // 계산대(금고) 여는 소리 '찰캉~땡': 먼저 철컥하는 소리, 이어서 맑은 벨이 울림. 저항(닿음 · 돌파)은 낮은 벨에서 높은 벨로 / 지지(닿음 · 이탈)는 높은 벨에서 낮은 벨로. 넘김은 벨이 세 번 + 동전 소리가 더 붙음. 구간 안에서 같은 방향으로 고래가 체결하면(지지 안 매수 · 저항 안 매도) 각각 지지 닿음 · 저항 닿음과 같은 소리
-  var w=k.charAt(0)==='w',kk=w?(k==='ws'?'st':'rt'):k,up=kk.charAt(0)==='r',brk=kk.charAt(1)==='b',pk=document.documentElement.classList.contains('tv')?1:0.9,a=pk*0.7,i;
-  var bl=brk?[1568,1976,2637]:[1976,2637];if(!up)bl=bl.slice().reverse();
+var zbus=null;
+function zPlay(k){ // 오르골 소리: 저항(닿음 · 돌파)은 낮은 음에서 높은 음으로 / 지지(닿음 · 이탈)는 높은 음에서 낮은 음으로. 닿음은 세 음 · 넘김은 여섯 음. 구간 안에서 같은 방향으로 고래가 체결하면(지지 안 매수 · 저항 안 매도) 각각 지지 닿음 · 저항 닿음과 같은 소리
+  var w=k.charAt(0)==='w',kk=w?(k==='ws'?'st':'rt'):k,up=kk.charAt(0)==='r',brk=kk.charAt(1)==='b',pk=document.documentElement.classList.contains('tv')?1:0.9,a=pk*0.9,i;
+  var nt=brk?[1046.5,1174.7,1318.5,1568,1760,2093]:[1046.5,1318.5,1568];if(!up)nt=nt.slice().reverse();
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
     if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-14;zbus.knee.value=0;zbus.ratio.value=14;zbus.attack.value=0.001;zbus.release.value=0.12;var mg=actx.createGain();mg.gain.value=2.2;zbus.connect(mg);mg.connect(actx.destination)}
-    var mkN=function(sec,pw){var bf=actx.createBuffer(1,Math.floor(actx.sampleRate*sec),actx.sampleRate),dd=bf.getChannelData(0),j;for(j=0;j<dd.length;j++)dd[j]=(Math.random()*2-1)*Math.pow(1-j/dd.length,pw);return bf};
-    if(!znb)znb=mkN(0.025,2);if(!zkb)zkb=mkN(0.07,1.5);
-    var t0=actx.currentTime+(w?0.12:0),t;
-    // 철컥: 잡음 + 낮은 퉁 소리
-    var ks=actx.createBufferSource(),kf=actx.createBiquadFilter(),kg=actx.createGain();ks.buffer=zkb;kf.type='bandpass';kf.frequency.value=2500;kf.Q.value=0.8;kg.gain.value=a*1.1;ks.connect(kf);kf.connect(kg);kg.connect(zbus);ks.start(t0);
-    var th=actx.createOscillator(),tg=actx.createGain();th.type='triangle';th.frequency.setValueAtTime(220,t0);th.frequency.exponentialRampToValueAtTime(70,t0+0.07);tg.gain.setValueAtTime(a*0.9,t0);tg.gain.exponentialRampToValueAtTime(0.0001,t0+0.09);th.connect(tg);tg.connect(zbus);th.start(t0);th.stop(t0+0.1);
-    // 땡: 맑은 벨
-    for(i=0;i<bl.length;i++){t=t0+0.06+i*0.1;var d=i===bl.length-1?0.95:0.28;
-      [[1,0.5],[2.76,0.22],[5.4,0.1]].forEach(function(q,qi){var o=actx.createOscillator(),g=actx.createGain(),dq=d/(1+qi*0.6);o.type='sine';o.frequency.setValueAtTime(bl[i]*q[0],t);
-        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+dq);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+dq+0.02)})}
-    // 넘김: 동전 쏟아지는 소리를 뒤에 붙임
-    if(brk){for(i=0;i<6;i++){t=t0+0.06+bl.length*0.1+i*0.035;var fr=3000*Math.pow(1.4,(up?i:5-i)/5);
-      var o2=actx.createOscillator(),g2=actx.createGain(),ns=actx.createBufferSource(),nf=actx.createBiquadFilter(),ng=actx.createGain();o2.type='sine';o2.frequency.setValueAtTime(fr,t);g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(a*0.35,t+0.001);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.07);o2.connect(g2);g2.connect(zbus);o2.start(t);o2.stop(t+0.08);
-      ns.buffer=znb;nf.type='highpass';nf.frequency.value=4500;ng.gain.value=a*0.4;ns.connect(nf);nf.connect(ng);ng.connect(zbus);ns.start(t)}}}catch(e){}
+    var t0=actx.currentTime+(w?0.12:0);
+    for(i=0;i<nt.length;i++){var t=t0+i*0.11,f=nt[i]*1.5;
+      [[1,0.6],[2.76,0.15],[5.4,0.06]].forEach(function(q,qi){var o=actx.createOscillator(),g=actx.createGain(),dq=0.6/(1+0.7*qi);o.type='sine';o.frequency.setValueAtTime(f*q[0],t);
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.001);g.gain.exponentialRampToValueAtTime(0.0001,t+dq);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+dq+0.02)})}}catch(e){}
 }
 var zwAt=0;
 function zWhale(buy,p){ // 지지 구간 안에서 고래가 매수(롱) · 저항 구간 안에서 고래가 매도(숏)로 체결하면 소리
