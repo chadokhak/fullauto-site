@@ -656,18 +656,17 @@ function zoneSnd(v){
   Object.keys(zs).forEach(function(k){if(!seen[k]&&Object.keys(zs).length>60)delete zs[k]});
   if(best&&now-zsAt>1200){zsAt=now;zPlay(best)}
 }
-var zbus=null,znb=null;
-function zPlay(k){ // 동전 부딪히는 '짤랑' 소리: 저항(닿음 · 돌파)은 낮은 음에서 높은 음으로 / 지지(닿음 · 이탈)는 높은 음에서 낮은 음으로. 닿음은 짧게 · 넘김은 길게. wr · ws는 구간 안에서 같은 방향으로 고래가 체결할 때
-  var pk=document.documentElement.classList.contains('tv')?1:0.9;
-  var SEQ={rt:[1568,1976,2349],rb:[1319,1568,1760,2093,2349,2794],st:[2349,1976,1568],sb:[2794,2349,2093,1760,1568,1319],wr:[1760,2349],ws:[2349,1760]},f=SEQ[k],sp=k.length===2&&(k.charAt(1)==='t')?0.07:(k.charAt(0)==='w'?0.08:0.055),a=pk*(k.charAt(0)==='w'?0.8:1),i;
+var zbus=null,znb=null,ZC={rt:[4,0.05],rb:[8,0.04],st:[4,0.05],sb:[8,0.04]},ZJ=[0,0.008,-0.005,0.01,-0.003,0.007,-0.006,0.004];
+function zPlay(k){ // 동전 여러 개가 부딪히는 '찰랑' 소리. 저항(닿음 · 돌파)은 낮은 음에서 높은 음으로 / 지지(닿음 · 이탈)는 높은 음에서 낮은 음으로. 닿음은 짧게 · 넘김은 길게. 구간 안에서 같은 방향으로 고래가 체결하면(지지 안 매수 · 저항 안 매도) 각각 지지 닿음 · 저항 닿음과 같은 소리
+  var w=k.charAt(0)==='w',kk=w?(k==='ws'?'st':'rt'):k,up=kk.charAt(0)==='r',c=ZC[kk],n=c[0],sp=c[1],brk=kk.charAt(1)==='b',lo=brk?1700:1900,hi=brk?3400:3000,pk=document.documentElement.classList.contains('tv')?1:0.9,a=pk*0.6,i;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-    if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-14;zbus.knee.value=0;zbus.ratio.value=14;zbus.attack.value=0.001;zbus.release.value=0.12;var mk=actx.createGain();mk.gain.value=2.2;zbus.connect(mk);mk.connect(actx.destination)} // 눌러서(압축) 크게
-    if(!znb){znb=actx.createBuffer(1,Math.floor(actx.sampleRate*0.012),actx.sampleRate);var dd=znb.getChannelData(0),j;for(j=0;j<dd.length;j++)dd[j]=(Math.random()*2-1)*(1-j/dd.length)}
-    var t0=actx.currentTime+(k.charAt(0)==='w'?0.12:0);
-    for(i=0;i<f.length;i++){var t=t0+i*sp,d=i===f.length-1?0.38:0.16;
-      [[1,0.5],[2.4,0.3],[3.7,0.2]].forEach(function(q){var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f[i]*q[0],t);
-        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+d+0.02)});
-      var ns=actx.createBufferSource(),nf=actx.createBiquadFilter(),ng=actx.createGain();ns.buffer=znb;nf.type='highpass';nf.frequency.value=5000;ng.gain.value=a*0.35;ns.connect(nf);nf.connect(ng);ng.connect(zbus);ns.start(t)}}catch(e){}
+    if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-14;zbus.knee.value=0;zbus.ratio.value=14;zbus.attack.value=0.001;zbus.release.value=0.12;var mg=actx.createGain();mg.gain.value=2.2;zbus.connect(mg);mg.connect(actx.destination)}
+    if(!znb){znb=actx.createBuffer(1,Math.floor(actx.sampleRate*0.025),actx.sampleRate);var dd=znb.getChannelData(0),j;for(j=0;j<dd.length;j++)dd[j]=(Math.random()*2-1)*Math.pow(1-j/dd.length,2)}
+    var t0=actx.currentTime+(w?0.12:0);
+    for(i=0;i<n;i++){var fr=lo*Math.pow(hi/lo,(up?i:n-1-i)/(n-1)),t=t0+i*sp+ZJ[i],d=i===n-1?0.5:0.18;
+      [[1,0.4],[1.59,0.25],[2.14,0.2],[2.65,0.15],[3.4,0.1]].forEach(function(q,qi){var o=actx.createOscillator(),g=actx.createGain(),dq=d/(1+qi*0.5);o.type='sine';o.frequency.setValueAtTime(fr*q[0],t);
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.001);g.gain.exponentialRampToValueAtTime(0.0001,t+dq);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+dq+0.02)});
+      var ns=actx.createBufferSource(),nf=actx.createBiquadFilter(),ng=actx.createGain();ns.buffer=znb;nf.type='highpass';nf.frequency.value=3500;ng.gain.value=a*0.5;ns.connect(nf);nf.connect(ng);ng.connect(zbus);ns.start(t)}}catch(e){}
 }
 var zwAt=0;
 function zWhale(buy,p){ // 지지 구간 안에서 고래가 매수(롱) · 저항 구간 안에서 고래가 매도(숏)로 체결하면 소리
