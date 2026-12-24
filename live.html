@@ -662,16 +662,15 @@ function zPlay(k){ // 오르골 소리: 저항(닿음 · 돌파)은 낮은 음�
   var nt=brk?[1046.5,1174.7,1318.5,1568,1760,2093]:[1046.5,1318.5,1568];if(!up)nt=nt.slice().reverse();
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
     if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-14;zbus.knee.value=0;zbus.ratio.value=14;zbus.attack.value=0.001;zbus.release.value=0.12;var mg=actx.createGain();mg.gain.value=2.2;zbus.connect(mg);mg.connect(actx.destination)}
-    var t0=actx.currentTime+(w?0.12:0);
+    var t0=actx.currentTime;
     for(i=0;i<nt.length;i++){var t=t0+i*0.11,f=nt[i]*1.5;
       [[1,0.6],[2.76,0.15],[5.4,0.06]].forEach(function(q,qi){var o=actx.createOscillator(),g=actx.createGain(),dq=0.6/(1+0.7*qi);o.type='sine';o.frequency.setValueAtTime(f*q[0],t);
         g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.001);g.gain.exponentialRampToValueAtTime(0.0001,t+dq);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+dq+0.02)})}}catch(e){}
 }
-var zwAt=0;
-function zWhale(buy,p){ // 지지 구간 안에서 고래가 매수(롱) · 저항 구간 안에서 고래가 매도(숏)로 체결하면 소리
-  if(!snd||Date.now()-zwAt<2000)return;
+function zWhale(buy,p){ // 가격이 지지 · 저항 구간 안에 있을 때 30만 USDT 이상 고래 체결이 들어올 때마다 소리 (지지 안 매수 · 저항 안 매도). 겹쳐서 연달아 들어와도 전부 울림
+  if(!snd)return;
   var hit='';panes.forEach(function(q){(q.srl||[]).forEach(function(d){if(p>=d.lo&&p<=d.hi){if(!d.up&&buy)hit='ws';else if(d.up&&!buy)hit='wr'}})});
-  if(hit){zwAt=Date.now();zPlay(hit)}
+  if(hit)zPlay(hit)
 }
 function sndBtn(){$('lvSd').className=snd?'on':'';$('lvSd').setAttribute('aria-checked',snd?'true':'false')}
 $('lvSd').onclick=function(){snd=!snd;try{localStorage.setItem('lvSnd',snd?'1':'0')}catch(e){}sndBtn();if(snd)pop(true);ev('sound_'+(snd?'on':'off'))};
@@ -682,14 +681,14 @@ var buf={},warm=0;
 function fill(ex,buy,p,q,t){
   if(ex==='BN')tick(p);
   if(Date.now()<warm)return; // 연결 직후 한꺼번에 들어오는 지난 체결은 세지 않음
-  var k=ex+(buy?'b':'s'),b=buf[k];if(!b){b=buf[k]={v:0,q:0,t:t};var g=gen;setTimeout(function(){delete buf[k];if(g===gen&&b.v>=th)big(ex,buy,b.v,b.q?b.v/b.q:p,b.t)},250)}
+  var k=ex+(buy?'b':'s'),b=buf[k];if(!b){b=buf[k]={v:0,q:0,t:t};var g=gen;setTimeout(function(){delete buf[k];if(g!==gen)return;var ap=b.q?b.v/b.q:p;if(b.v>=300000)zWhale(buy,ap);if(b.v>=th)big(ex,buy,b.v,ap,b.t)},250)}
   b.v+=p*q;b.q+=q;
 }
 function row(box,html,cls){var e=box.querySelector('.lve');if(e)e.remove();var d=document.createElement('div');d.className='lvi'+(cls?' '+cls:'');d.innerHTML=html;box.insertBefore(d,box.firstChild);while(box.children.length>80)box.removeChild(box.lastChild)}
 function big(ex,buy,v,p,t){
   net+=buy?v:-v;trN++;$('sNet').textContent=(net>=0?'+':'−')+amt(net)+' USDT';$('sNet').className=net>=0?'up':'dn';
   row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',tier(v));
-  fly(buy,v,p);pop(buy,v>=th*3);zWhale(buy,p);
+  fly(buy,v,p);pop(buy,v>=th*3);
 }
 function liq(ex,longLiq,v,p,t){
   if(!(v>0))return;if(longLiq)liqL+=v;else liqS+=v;
