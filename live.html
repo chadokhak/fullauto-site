@@ -486,7 +486,7 @@ function mkPrim(p){ // 매물대와 박스를 차트 그림판 안에 직접 그
     var xR=RW-lwM-34*hr,xL=(lbx===null?0:lbx*hr)+30*hr,room=!mob&&xR-xL>=twM,cx=room?(xL+xR-twM)/2:6*hr;
     (p.srl||[]).forEach(function(d){var x=ts.timeToCoordinate(d.t),ya=p.cs.priceToCoordinate(d.hi),yb=p.cs.priceToCoordinate(d.lo);if(x===null||ya===null||yb===null)return;
       var tw=c.measureText(d.rt).width,tx=cx,cy=Math.round((ya+yb)/2*vr),bh=Math.round((TVM?42:16)*vr);if(!mob&&!room&&x*hr+6*hr>tx)tx=Math.min(x*hr+6*hr,Math.max(6*hr,xR-tw)); // 띠가 화면 중간에서 시작하면 띠 안쪽으로
-      c.fillStyle='rgba(12,12,14,.82)';c.fillRect(Math.round(tx-4*hr),cy-Math.round(bh/2),Math.round(tw+8*hr),bh);c.fillStyle='rgba(255,255,255,.96)';c.fillText(d.rt,tx,cy+Math.round(vr*0.5))});
+      if(!TVM){c.fillStyle='rgba(12,12,14,.82)';c.fillRect(Math.round(tx-4*hr),cy-Math.round(bh/2),Math.round(tw+8*hr),bh)} /* 방송용 화면은 검은 바탕 없이 글자만 */c.fillStyle='rgba(255,255,255,.96)';c.fillText(d.rt,tx,cy+Math.round(vr*0.5))});
   })}}}};
   var prim={attached:function(a){prim.req=a.requestUpdate},detached:function(){prim.req=null},updateAllViews:function(){},paneViews:function(){return [view,dots]}};
   try{p.cs.attachPrimitive(prim)}catch(e){}return prim;
