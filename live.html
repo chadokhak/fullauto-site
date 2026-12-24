@@ -658,7 +658,7 @@ function zoneSnd(v){
   if(best&&now-zsAt>1200){zsAt=now;zPlay(best)}
 }
 function zPlay(k){
-  var c=ZSND[k],tv=document.documentElement.classList.contains('tv'),pk=tv?(c.f.length>2?0.6:0.5):(c.f.length>2?0.22:0.18),i;
+  var c=ZSND[k],tv=document.documentElement.classList.contains('tv'),pk=tv?0.95:0.6,i;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
     var t0=actx.currentTime;
     for(i=0;i<c.f.length;i++){var t=t0+i*c.d,o=actx.createOscillator(),g=actx.createGain(),last=i===c.f.length-1;
