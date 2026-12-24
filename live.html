@@ -667,7 +667,6 @@ function zPlay(k){ // 오르골 소리: 저항(닿음 · 돌파)은 낮은 음�
       [[1,0.6],[2.76,0.15],[5.4,0.06]].forEach(function(q,qi){var o=actx.createOscillator(),g=actx.createGain(),dq=0.6/(1+0.7*qi);o.type='sine';o.frequency.setValueAtTime(f*q[0],t);
         g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*q[1],t+0.001);g.gain.exponentialRampToValueAtTime(0.0001,t+dq);o.connect(g);g.connect(zbus);o.start(t);o.stop(t+dq+0.02)})}}catch(e){}
 }
-function zIn(p){var r=false;panes.forEach(function(q){(q.srl||[]).forEach(function(d){if(p>=d.lo&&p<=d.hi)r=true})});return r}
 function zWhale(buy,p){ // 가격이 지지 · 저항 구간 안에 있을 때 30만 USDT 이상 고래 체결이 들어올 때마다 소리 (저항 안 롱 매수 = 올라가는 소리 · 지지 안 숏 매도 = 내려가는 소리). 겹쳐서 연달아 들어와도 전부 울림
   if(!snd)return;
   var hit='';panes.forEach(function(q){(q.srl||[]).forEach(function(d){if(p>=d.lo&&p<=d.hi){if(!d.up&&!buy)hit='ws';else if(d.up&&buy)hit='wr'}})});
@@ -689,7 +688,7 @@ function row(box,html,cls){var e=box.querySelector('.lve');if(e)e.remove();var d
 function big(ex,buy,v,p,t,z){
   net+=buy?v:-v;trN++;$('sNet').textContent=(net>=0?'+':'−')+amt(net)+' USDT';$('sNet').className=net>=0?'up':'dn';
   row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',tier(v));
-  fly(buy,v,p);if(!zIn(p))pop(buy,v>=th*3); // 지지 · 저항 구간에 닿고 있는 동안은 일반 체결음을 빼고 구간 알림음만 울림
+  fly(buy,v,p);pop(buy,v>=th*3); // 기존 체결음은 구간에 닿고 있을 때도 그대로 울림 (구간 알림음은 따로 더 울림)
 }
 function liq(ex,longLiq,v,p,t){
   if(!(v>0))return;if(longLiq)liqL+=v;else liqS+=v;
