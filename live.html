@@ -658,10 +658,10 @@ function zoneSnd(v){
 }
 var zbus=null,znb=null;
 function zPlay(k){ // 동전 부딪히는 '짤랑' 소리: 저항(닿음 · 돌파)은 낮은 음에서 높은 음으로 / 지지(닿음 · 이탈)는 높은 음에서 낮은 음으로. 닿음은 짧게 · 넘김은 길게. wr · ws는 구간 안에서 같은 방향으로 고래가 체결할 때
-  var pk=document.documentElement.classList.contains('tv')?0.95:0.6;
-  var SEQ={rt:[1568,1976,2349],rb:[1319,1568,1760,2093,2349,2794],st:[2349,1976,1568],sb:[2794,2349,2093,1760,1568,1319],wr:[1760,2349],ws:[2349,1760]},f=SEQ[k],sp=k.length===2&&(k.charAt(1)==='t')?0.07:(k.charAt(0)==='w'?0.08:0.055),a=pk*(k.charAt(0)==='w'?0.55:0.7),i;
+  var pk=document.documentElement.classList.contains('tv')?1:0.9;
+  var SEQ={rt:[1568,1976,2349],rb:[1319,1568,1760,2093,2349,2794],st:[2349,1976,1568],sb:[2794,2349,2093,1760,1568,1319],wr:[1760,2349],ws:[2349,1760]},f=SEQ[k],sp=k.length===2&&(k.charAt(1)==='t')?0.07:(k.charAt(0)==='w'?0.08:0.055),a=pk*(k.charAt(0)==='w'?0.8:1),i;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-    if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-10;zbus.ratio.value=8;zbus.connect(actx.destination)}
+    if(!zbus){zbus=actx.createDynamicsCompressor();zbus.threshold.value=-14;zbus.knee.value=0;zbus.ratio.value=14;zbus.attack.value=0.001;zbus.release.value=0.12;var mk=actx.createGain();mk.gain.value=2.2;zbus.connect(mk);mk.connect(actx.destination)} // 눌러서(압축) 크게
     if(!znb){znb=actx.createBuffer(1,Math.floor(actx.sampleRate*0.012),actx.sampleRate);var dd=znb.getChannelData(0),j;for(j=0;j<dd.length;j++)dd[j]=(Math.random()*2-1)*(1-j/dd.length)}
     var t0=actx.currentTime+(k.charAt(0)==='w'?0.12:0);
     for(i=0;i<f.length;i++){var t=t0+i*sp,d=i===f.length-1?0.38:0.16;
