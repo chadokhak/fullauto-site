@@ -427,7 +427,7 @@ function syncBars(p,arr){ // 1분마다 거래소 값으로 다시 맞춤. 마�
   if(chP)setTimeout(function(){autoDraw(p)},0);
 }
 function tick(v){ // 체결가로 마지막 봉을 바로 움직임
-  openSnd(v);
+  zoneSnd(v);
   panes.forEach(function(p){
     if(!p.bars.length)return;var l=p.bars[p.bars.length-1],sec=tfSec(p.tf),now=Math.floor((Date.now()/1000+KST)/sec)*sec;
     if(now>l.time){upBar(p,{time:now,open:l.close,high:Math.max(l.close,v),low:Math.min(l.close,v),close:v,v:0});return}
@@ -637,25 +637,34 @@ function pop(buy,bigOne){ // 효과음: 두 음 '띠링' (매수는 올라가고
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
       o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.22)}}catch(e){}
 }
-// 1분봉 시가 알림음: 현재 1분봉 시가보다 올라서면 올라가는 '띠리링', 내려가면 내려가는 소리 (체결 소리와 다른 소리)
-var mo={t:0,o:0,s:0,at:0,last:0,sym:''};
-function openSnd(v){
-  var m=Math.floor(Date.now()/60000);
-  if(mo.sym!==sym){mo={t:0,o:0,s:0,at:0,last:0,sym:sym};var g=gen,s0=sym;get('https://fapi.binance.com/fapi/v1/klines?symbol='+s0+'USDT&interval=1m&limit=1').then(function(a){if(g!==gen||!a.length)return;mo.t=Math.floor(+a[0][0]/60000);mo.o=+a[0][1]}).catch(function(){})}
-  if(mo.t&&m>mo.t){mo.t=m;mo.o=mo.last||v;mo.s=0}
-  mo.last=v;
-  if(!mo.t||!mo.o||Date.now()<warm)return;
-  var sd=v>mo.o?1:(v<mo.o?-1:0);
-  if(sd&&sd!==mo.s){var first=!mo.s;mo.s=sd;if(Date.now()-mo.at>1200){mo.at=Date.now();upDn(sd>0)}}
+// 지지 · 저항 알림음: 화면에 그려진 구간에 가격이 닿을 때와 넘길 때 각각 다른 소리
+// 지지 닿음 = 낮은 두 음이 올라감 · 지지 이탈 = 내려가는 4음 · 저항 닿음 = 높은 두 음이 내려감 · 저항 돌파 = 올라가는 '띠리링' 4음
+var zs={},zsAt=0;
+var ZSND={st:{f:[329.63,440],w:'sine',d:0.12,l:0.3},rt:{f:[987.77,783.99],w:'sine',d:0.12,l:0.3},rb:{f:[1046.5,1318.5,1568,2093],w:'sine',d:0.075,l:0.5},sb:{f:[784,622.25,523.25,392],w:'triangle',d:0.075,l:0.5}};
+function zoneSnd(v){
+  if(!snd||Date.now()<warm)return;
+  var now=Date.now(),seen={},best='',pr={st:1,rt:1,sb:2,rb:2};
+  panes.forEach(function(p){(p.srl||[]).forEach(function(d){
+    var key=sym+'|'+p.tf+'|'+d.up+'|'+d.lo.toFixed(2)+'|'+d.hi.toFixed(2);seen[key]=1;
+    var pos=v>d.hi?2:(v<d.lo?0:1),e=zs[key];
+    if(!e){zs[key]={pos:pos,at:0};return}
+    if(e.pos===pos)return;
+    var prev=e.pos,k='';e.pos=pos;
+    if(d.up){if(pos===1&&prev===0)k='rt';else if(pos===2)k='rb'}   // 저항: 아래에서 구간에 들어옴 = 닿음, 구간 위로 나감 = 돌파
+    else{if(pos===1&&prev===2)k='st';else if(pos===0)k='sb'}       // 지지: 위에서 구간에 들어옴 = 닿음, 구간 아래로 나감 = 이탈
+    if(!k)return;if(k.charAt(1)==='t'){if(now-e.at<45000)return;e.at=now} // 닿음은 같은 구간에서 가격이 경계를 오가며 떠는 것을 45초에 한 번만 (넘김은 항상 울림)
+    if(!best||pr[k]>pr[best])best=k})});
+  Object.keys(zs).forEach(function(k){if(!seen[k]&&Object.keys(zs).length>60)delete zs[k]});
+  if(best&&now-zsAt>1200){zsAt=now;zPlay(best)}
 }
-function upDn(up){
-  if(!snd)return;
+function zPlay(k){
+  var c=ZSND[k],tv=document.documentElement.classList.contains('tv'),pk=tv?(c.f.length>2?0.6:0.5):(c.f.length>2?0.22:0.18),i;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-    var t0=actx.currentTime,fs=up?[1046.5,1318.5,1568,2093]:[784,622.25,523.25,392],pk=document.documentElement.classList.contains('tv')?0.6:0.22,i;
-    for(i=0;i<4;i++){var t=t0+i*0.075,o=actx.createOscillator(),g=actx.createGain();
-      o.type='sine';o.frequency.setValueAtTime(fs[i],t);
-      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+(i===3?0.5:0.16));
-      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+(i===3?0.52:0.18))}}catch(e){}
+    var t0=actx.currentTime;
+    for(i=0;i<c.f.length;i++){var t=t0+i*c.d,o=actx.createOscillator(),g=actx.createGain(),last=i===c.f.length-1;
+      o.type=c.w;o.frequency.setValueAtTime(c.f[i],t);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+(last?c.l:0.16));
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+(last?c.l:0.16)+0.02)}}catch(e){}
 }
 function sndBtn(){$('lvSd').className=snd?'on':'';$('lvSd').setAttribute('aria-checked',snd?'true':'false')}
 $('lvSd').onclick=function(){snd=!snd;try{localStorage.setItem('lvSnd',snd?'1':'0')}catch(e){}sndBtn();if(snd)pop(true);ev('sound_'+(snd?'on':'off'))};
