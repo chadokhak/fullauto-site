@@ -628,14 +628,8 @@ function fly(buy,v,price){ // 큰 체결: 옆에서 공이 날아와 그 가격 
     };
   });
 }
-function pop(buy,bigOne){ // 효과음: 두 음 '띠링' (매수는 올라가고 매도는 내려감, 삼각파)
-  if(!snd)return;var n=Date.now();if(n-sndAt<200)return;sndAt=n;
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-    var t0=actx.currentTime,fs=buy?[659.26,830.6]:[493.88,392],pk=document.documentElement.classList.contains('tv')?(bigOne?0.95:0.65):(bigOne?0.4:0.24),i; // 방송용 화면은 노래에 묻히지 않게 크게
-    for(i=0;i<2;i++){var t=t0+i*0.11,o=actx.createOscillator(),g=actx.createGain();
-      o.type='triangle';o.frequency.setValueAtTime(fs[i],t);
-      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
-      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.22)}}catch(e){}
+function pop(buy){ // 고래 체결음: 지지 · 저항 알림과 같은 오르골 소리 (롱 매수 = 올라가는 소리 · 숏 매도 = 내려가는 소리). 겹쳐 들어와도 전부 울림
+  if(!snd)return;zPlay(buy?'wr':'ws');
 }
 // 지지 · 저항 알림음: 화면에 그려진 구간에 가격이 닿을 때와 넘길 때 각각 다른 소리
 // 지지 닿음 = 낮은 두 음이 올라감 · 지지 이탈 = 내려가는 4음 · 저항 닿음 = 높은 두 음이 내려감 · 저항 돌파 = 올라가는 '띠리링' 4음
@@ -670,7 +664,7 @@ function zPlay(k){ // 오르골 소리: 저항(닿음 · 돌파)은 낮은 음�
 function zWhale(buy,p){ // 가격이 지지 · 저항 구간 안에 있을 때 30만 USDT 이상 고래 체결이 들어올 때마다 소리 (저항 안 롱 매수 = 올라가는 소리 · 지지 안 숏 매도 = 내려가는 소리). 겹쳐서 연달아 들어와도 전부 울림
   if(!snd)return;
   var hit='';panes.forEach(function(q){(q.srl||[]).forEach(function(d){if(p>=d.lo&&p<=d.hi){if(!d.up&&!buy)hit='ws';else if(d.up&&buy)hit='wr'}})});
-  if(hit)zPlay(hit)
+  if(hit)zPlay(hit);return !!hit
 }
 function sndBtn(){$('lvSd').className=snd?'on':'';$('lvSd').setAttribute('aria-checked',snd?'true':'false')}
 $('lvSd').onclick=function(){snd=!snd;try{localStorage.setItem('lvSnd',snd?'1':'0')}catch(e){}sndBtn();if(snd)pop(true);ev('sound_'+(snd?'on':'off'))};
@@ -681,14 +675,14 @@ var buf={},warm=0;
 function fill(ex,buy,p,q,t){
   if(ex==='BN')tick(p);
   if(Date.now()<warm)return; // 연결 직후 한꺼번에 들어오는 지난 체결은 세지 않음
-  var k=ex+(buy?'b':'s'),b=buf[k];if(!b){b=buf[k]={v:0,q:0,t:t};var g=gen;setTimeout(function(){delete buf[k];if(g!==gen)return;var ap=b.q?b.v/b.q:p;if(b.v>=300000)zWhale(buy,ap);if(b.v>=th)big(ex,buy,b.v,ap,b.t)},250)}
+  var k=ex+(buy?'b':'s'),b=buf[k];if(!b){b=buf[k]={v:0,q:0,t:t};var g=gen;setTimeout(function(){delete buf[k];if(g!==gen)return;var ap=b.q?b.v/b.q:p;var z=b.v>=300000&&zWhale(buy,ap);if(b.v>=th)big(ex,buy,b.v,ap,b.t,z)},250)}
   b.v+=p*q;b.q+=q;
 }
 function row(box,html,cls){var e=box.querySelector('.lve');if(e)e.remove();var d=document.createElement('div');d.className='lvi'+(cls?' '+cls:'');d.innerHTML=html;box.insertBefore(d,box.firstChild);while(box.children.length>80)box.removeChild(box.lastChild)}
-function big(ex,buy,v,p,t){
+function big(ex,buy,v,p,t,z){
   net+=buy?v:-v;trN++;$('sNet').textContent=(net>=0?'+':'−')+amt(net)+' USDT';$('sNet').className=net>=0?'up':'dn';
   row($('lvTr'),'<span class="lx">'+EXN[ex]+'</span><span class="ld '+(buy?'up':'dn')+'">'+(buy?'매수':'매도')+'</span><span class="la">'+amt(v)+' USDT <small style="color:#6c6a65;font-weight:500">@ '+px(p)+'</small></span><span class="lt">'+hms(t)+'</span>',tier(v));
-  fly(buy,v,p);pop(buy,v>=th*3);
+  fly(buy,v,p);if(!z)pop(buy); // 구간 안 알림음이 이미 울렸으면 같은 소리를 또 내지 않음
 }
 function liq(ex,longLiq,v,p,t){
   if(!(v>0))return;if(longLiq)liqL+=v;else liqS+=v;
