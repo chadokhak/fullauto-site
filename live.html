@@ -427,6 +427,7 @@ function syncBars(p,arr){ // 1분마다 거래소 값으로 다시 맞춤. 마�
   if(chP)setTimeout(function(){autoDraw(p)},0);
 }
 function tick(v){ // 체결가로 마지막 봉을 바로 움직임
+  openSnd(v);
   panes.forEach(function(p){
     if(!p.bars.length)return;var l=p.bars[p.bars.length-1],sec=tfSec(p.tf),now=Math.floor((Date.now()/1000+KST)/sec)*sec;
     if(now>l.time){upBar(p,{time:now,open:l.close,high:Math.max(l.close,v),low:Math.min(l.close,v),close:v,v:0});return}
@@ -635,6 +636,26 @@ function pop(buy,bigOne){ // 효과음: 두 음 '띠링' (매수는 올라가고
       o.type='triangle';o.frequency.setValueAtTime(fs[i],t);
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
       o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.22)}}catch(e){}
+}
+// 1분봉 시가 알림음: 현재 1분봉 시가보다 올라서면 올라가는 '띠리링', 내려가면 내려가는 소리 (체결 소리와 다른 소리)
+var mo={t:0,o:0,s:0,at:0,last:0,sym:''};
+function openSnd(v){
+  var m=Math.floor(Date.now()/60000);
+  if(mo.sym!==sym){mo={t:0,o:0,s:0,at:0,last:0,sym:sym};var g=gen,s0=sym;get('https://fapi.binance.com/fapi/v1/klines?symbol='+s0+'USDT&interval=1m&limit=1').then(function(a){if(g!==gen||!a.length)return;mo.t=Math.floor(+a[0][0]/60000);mo.o=+a[0][1]}).catch(function(){})}
+  if(mo.t&&m>mo.t){mo.t=m;mo.o=mo.last||v;mo.s=0}
+  mo.last=v;
+  if(!mo.t||!mo.o||Date.now()<warm)return;
+  var sd=v>mo.o?1:(v<mo.o?-1:0);
+  if(sd&&sd!==mo.s){var first=!mo.s;mo.s=sd;if(Date.now()-mo.at>1200){mo.at=Date.now();upDn(sd>0)}}
+}
+function upDn(up){
+  if(!snd)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    var t0=actx.currentTime,fs=up?[1046.5,1318.5,1568,2093]:[784,622.25,523.25,392],pk=document.documentElement.classList.contains('tv')?0.6:0.22,i;
+    for(i=0;i<4;i++){var t=t0+i*0.075,o=actx.createOscillator(),g=actx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(fs[i],t);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+(i===3?0.5:0.16));
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+(i===3?0.52:0.18))}}catch(e){}
 }
 function sndBtn(){$('lvSd').className=snd?'on':'';$('lvSd').setAttribute('aria-checked',snd?'true':'false')}
 $('lvSd').onclick=function(){snd=!snd;try{localStorage.setItem('lvSnd',snd?'1':'0')}catch(e){}sndBtn();if(snd)pop(true);ev('sound_'+(snd?'on':'off'))};
