@@ -15,6 +15,7 @@
 - [질문하기](https://fullauto.kr/ask.html): 관리자에게 비공개로 질문 남기기
 - [차트 강의](https://fullauto.kr/lecture.html): 차트독학의 차트 강의와 실전매매 영상
 - [사용 후기](https://fullauto.kr/review.html): 사용자 후기
+- [풀오토 모의투자 14일 체험](https://fullauto.kr/challenge.html): 풀오토 완전자동이 가상 10,000 USDT 모의 계좌로 매매하는 과정을 14일 동안 실시간으로 보는 화면
 - [도구](https://fullauto.kr/tools.html): 코인 선물 수수료 계산기, 청산가·손절가 계산기
 - [실시간 차트](https://fullauto.kr/live.html): 비트코인·이더리움·리플·솔라나 실시간 롱숏 비율, 고래 체결량(대형 거래소 선물의 큰 체결), 실시간 청산 현황, 매물대, 지지·저항 자동 작도, 펀딩비, 미결제약정, 공포 탐욕 지수를 무료로 보는 실시간 차트
 - [차트 퀴즈](https://fullauto.kr/quiz.html): 실제 1시간봉 차트로 푸는 롱·숏·관망 퀴즈
