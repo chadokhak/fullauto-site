@@ -180,7 +180,7 @@ function setSym(k,force){
   btns($('syms'),Object.keys(SY).map(function(x){return [x,cn(x)]}),sym,function(x){setSym(x)});
   btns($('tfs'),TF,tf,function(x){tf=x;setSym(sym,true)});
   $('cNm').textContent=cn(sym)+' '+sym+' / USDT';
-  $('fCh').src='/live.html?v=6&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8':'');$('fWh').src='/live.html?v=6&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
+  $('fCh').src='/live.html?v=7&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1':'');$('fWh').src='/live.html?v=7&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
   fundT=0;$('mL').textContent='롱 -';$('mS').textContent='숏 -';['px','hi','lo','fd','fd2','fdT','obM'].forEach(function(i){$(i).firstChild?$(i).firstChild.nodeValue='-':$(i).textContent='-'});$('obSp').textContent='';
   feed();ratio();sendPos()}
 function feed(){ // 호가 변동분과 체결가는 받는 주소가 서로 다름
