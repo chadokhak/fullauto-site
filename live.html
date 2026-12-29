@@ -326,7 +326,8 @@ var panes=[],split=false,drawOn=true,vpOn=true,day=null,snd=false,actx=null,sndA
 try{snd=localStorage.getItem('lvSnd')==='1';drawOn=localStorage.getItem('lvDraw')!=='0';vpOn=localStorage.getItem('lvVp')!=='0'}catch(e){}
 var EM=(/[?&]em=(chart|whale)/.exec(location.search)||[])[1]||'',faPos=[],faKey='',BS=Math.min(12,Math.max(1.5,+((/[?&]bs=([0-9.]+)/.exec(location.search)||[])[1])||6)); // bs= 봉 간격(작을수록 멀리서 봄)
 if(EM){(function(){var q=location.search,m;if((m=/[?&]c=(BTC|ETH|XRP|SOL)/.exec(q)))sym=m[1];if((m=/[?&]tf=(1m|5m|15m|1h|4h|1d)/.exec(q)))tf=m[1];th=100000;snd=(EM==='whale'&&/[?&]snd=1/.test(q));drawOn=true;vpOn=true;if(/[?&]big=1/.test(q))document.documentElement.className+=' bigf'})();
-  addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d)return;if(d.fa==='snd'){if(EM==='whale'){snd=!!d.on;if(snd)pop(true)}return}if(d.fa!=='pos')return;faPos=d.list||[];faKey=JSON.stringify(faPos)});
+  if(EM==='whale'){setTimeout(function(){if(snd)sndInit()},300);addEventListener('pointerdown',function(){if(snd)sndInit()},true)}
+  addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d)return;if(d.fa==='snd'){if(EM==='whale'){snd=!!d.on;if(snd){sndInit();pop(true)}}return}if(d.fa==='wake'){if(EM==='whale'&&snd)sndInit();return}if(d.fa!=='pos')return;faPos=d.list||[];faKey=JSON.stringify(faPos)});
   setInterval(function(){ // 풀오토 진입가(주황) · 보호선(노랑) · 손절선(파랑)을 가격선으로 표시
     panes.forEach(function(p){if(!p.cs||p.faKey===faKey)return;(p.faL||[]).forEach(function(l){try{p.cs.removePriceLine(l)}catch(x){}});p.faL=[];p.faKey=faKey;
       faPos.forEach(function(o){if(o.k!==sym)return;
@@ -637,6 +638,8 @@ function fly(buy,v,price){ // 큰 체결: 옆에서 공이 날아와 그 가격 
     };
   });
 }
+function sndInit(){ // 끼워 넣은 화면: 소리 장치를 미리 깨우고, 켜졌는지 바깥 화면에 알림
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var rep=function(){try{if(parent!==window)parent.postMessage({fa:'sndState',state:actx.state},location.origin)}catch(e){}};actx.onstatechange=rep;if(actx.state==='suspended'){var pr=actx.resume();if(pr&&pr.then)pr.then(rep,rep)}rep()}catch(e){}}
 function pop(buy,bigOne){ // 효과음: 두 음 '띠링' (매수는 올라가고 매도는 내려감, 삼각파)
   if(!snd)return;var n=Date.now();if(n-sndAt<200)return;sndAt=n;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
