@@ -45,7 +45,7 @@ i,em,u{font-style:normal;text-decoration:none}a{color:inherit;text-decoration:no
 .tf{display:flex;gap:4px}.tf button{padding:4px 10px;border-radius:99px;color:#a3a09a;font-size:12px;border:1px solid #2a2a2f}.tf button.on{background:#ff7a1a;color:#140a02;border-color:#ff7a1a}
 .pn iframe{flex:1;width:100%;border:0;display:block;background:#101012;min-height:0}
 .obh,.ob{display:grid;grid-template-columns:1fr auto;padding:0 14px}.obh{padding-top:7px;padding-bottom:5px;color:#77746e;font-size:11.5px}.obh span:nth-child(n+2){text-align:right}
-.obs{flex:1;display:flex;flex-direction:column;min-height:0}.obs>div:not(.mid):not(.obfs){flex:1;display:flex;flex-direction:column;justify-content:space-around}.obfs,.lsb{display:none}
+.obs{flex:1;display:flex;flex-direction:column;min-height:0}.obs>div:not(.mid):not(.obfs){flex:1;display:flex;flex-direction:column;justify-content:space-around}.obfs,.lsb{display:none}body.tvm .brand .left,body.tvm .go{display:none}
 .ob{position:relative;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums;flex:1}
 .ob u{position:absolute;right:0;top:1px;bottom:1px;width:0;transition:width .22s linear}.ob.a u{background:#f6465d22}.ob.b u{background:#2ebd8522}.ob span,.ob b{position:relative}.ob b{text-align:right;font-weight:500;color:#d8d5cf}
 .ob.a span{color:#f6465d}.ob.b span{color:#2ebd85}
@@ -164,8 +164,9 @@ function open_(){
   $('gate').hidden=true;$('app').hidden=false;gev('enter');
   setSym(sym,true);poll();if(timer)clearInterval(timer);timer=setInterval(poll,3000)}
 function poll(){
-  fetch(API+'/api/state',{headers:{Authorization:'Bearer '+tok},cache:'no-store'}).then(function(r){return r.json().then(function(j){j.status=r.status;return j})}).then(function(j){
+  fetch(API+(TV?'/api/tv':'/api/state'),TV?{cache:'no-store'}:{headers:{Authorization:'Bearer '+tok},cache:'no-store'}).then(function(r){return r.json().then(function(j){j.status=r.status;return j})}).then(function(j){
     if(j.ok){st=j;render();return}
+    if(TV)return;
     if(j.status===401){login(code,true);return}
     gate(WHY[j.why]||WHY.none);if(j.why!=='locked')ls('faCode',null)
   }).catch(function(){})}
@@ -236,10 +237,10 @@ $('tbP').onclick=function(){tab='pos';table()};$('tbH').onclick=function(){tab='
 function sideTag(s){return '<em class="'+(s==='long'?'lg':'sh')+'">'+(s==='long'?'롱':'숏')+'</em>'}
 function table(){
   var s=st||{},pos=s.pos||[],hist=s.hist||[],h;
-  $('tbP').className=tab==='pos'?'on':'';$('tbH').className=tab==='hist'?'on':'';$('tbP').textContent='보유 포지션 ('+pos.length+')';$('tbH').textContent='히스토리 ('+(s.n||0)+')';
+  $('tbP').className=tab==='pos'?'on':'';$('tbH').className=tab==='hist'?'on':'';$('tbP').textContent='보유 포지션 ('+(TV?(s.npos||0):pos.length)+')';$('tbH').textContent='히스토리 ('+(s.n||0)+')';
   $('tbI').textContent=tab==='pos'?'지금 풀오토가 들고 있는 포지션':'풀오토가 언제 들어가고 언제 나왔는지';
   if(TV){ // 방송 화면: 포지션 내용은 가리고 안내만 띄움
-    var n=Math.max(3,Math.min(5,(tab==='pos'?pos.length:hist.length)||3)),k,m='<div class="mk"><div class="mkr">';
+    var n=Math.max(3,Math.min(5,(tab==='pos'?s.npos:s.n)||3)),k,m='<div class="mk"><div class="mkr">';
     for(k=0;k<n;k++)m+='<p><u style="width:9%"></u><u style="width:10%"></u><u style="width:5%" class="'+(k%2?'c2':'c1')+'"></u><u style="width:9%"></u><u style="width:9%"></u><u style="width:13%"></u><u style="width:10%"></u><u style="width:9%" class="'+(k%2?'c2':'c1')+'"></u></p>';
     $('tw').innerHTML=m+'</div><div class="mkt"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><b>실시간 확인은 홈페이지에서 가능합니다</b><span>fullauto.kr</span></div></div>';return}
   if(tab==='pos'){
@@ -255,7 +256,7 @@ function table(){
   hist.forEach(function(r){var c=r.net>=0?'g':'r',rc=r.tag==='손절'?'r':(r.tag==='정리'?'n':'g');h+='<tr><td>'+dt(r.t0)+'</td><td>'+dt(r.t1)+'</td><td><b>'+cn(r.k)+'</b></td><td>'+sideTag(r.side)+'</td><td>'+(r.scalp?'단타':'주력')+'</td><td>'+px(r.entry)+'</td><td>'+px(r.exit)+'</td><td><em class="res '+rc+'">'+r.tag+'</em></td><td class="'+c+'">'+sg(r.net)+' USDT</td><td class="'+c+'">'+(r.roe>=0?'+':'')+r.roe.toFixed(2)+'%</td></tr>'});
   $('tw').innerHTML=h+'</table>'+more}
 function render(){
-  var s=st,left=Math.max(0,s.expires-s.now),d=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
+  var s=st,left=Math.max(0,(s.expires||s.now)-s.now),d=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
   $('tLeft').textContent=d>0?d+'일 '+hh+'시간':(hh>0?hh+'시간 '+Math.floor(left%36e5/6e4)+'분':Math.floor(left/6e4)+'분');
   if(s.ready===false){table();return}
   var gain=s.equity-s.start,c=gain>=0?'g':'r';
@@ -268,6 +269,6 @@ function render(){
   $('dayN').textContent='모의투자 '+(Math.floor((s.now-s.born*1000)/864e5)+1)+'일째';
   fit();table();sendPos()}
 
-var saved=ls('faCode');if(saved&&/^\d{8}$/.test(saved)){$('gIn').value=saved;login(saved,true)}
+if(TV){document.body.className='tvm';open_()}else{var saved=ls('faCode');if(saved&&/^\d{8}$/.test(saved)){$('gIn').value=saved;login(saved,true)}}
 })();
 </script></body></html>
