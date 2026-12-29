@@ -324,7 +324,7 @@ var EXN={BN:'바이낸스',OK:'OKX',BB:'바이비트',BG:'비트겟'};
 var sym='BTC',tf='15m',th=300000,KST=32400,gen=0,socks=[],timers=[];
 var panes=[],split=false,drawOn=true,vpOn=true,day=null,snd=false,actx=null,sndAt=0,marks=[],net=0,liqL=0,liqS=0,trN=0,MARK_MS=5000,MARK_MAX=3,SPLIT=['5m','15m','1h','4h'];
 try{snd=localStorage.getItem('lvSnd')==='1';drawOn=localStorage.getItem('lvDraw')!=='0';vpOn=localStorage.getItem('lvVp')!=='0'}catch(e){}
-var EM=(/[?&]em=(chart|whale)/.exec(location.search)||[])[1]||'',faPos=[],faKey='';
+var EM=(/[?&]em=(chart|whale)/.exec(location.search)||[])[1]||'',faPos=[],faKey='',BS=Math.min(12,Math.max(1.5,+((/[?&]bs=([0-9.]+)/.exec(location.search)||[])[1])||6)); // bs= 봉 간격(작을수록 멀리서 봄)
 if(EM){(function(){var q=location.search,m;if((m=/[?&]c=(BTC|ETH|XRP|SOL)/.exec(q)))sym=m[1];if((m=/[?&]tf=(1m|5m|15m|1h|4h|1d)/.exec(q)))tf=m[1];th=100000;snd=(EM==='whale'&&/[?&]snd=1/.test(q));drawOn=true;vpOn=true;if(/[?&]big=1/.test(q))document.documentElement.className+=' bigf'})();
   addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d)return;if(d.fa==='snd'){if(EM==='whale'){snd=!!d.on;if(snd)pop(true)}return}if(d.fa!=='pos')return;faPos=d.list||[];faKey=JSON.stringify(faPos)});
   setInterval(function(){ // 풀오토 진입가(주황) · 보호선(노랑) · 손절선(파랑)을 가격선으로 표시
@@ -371,7 +371,7 @@ function fsSet(on){
 })();
 function mkPane(t){
   var w=document.createElement('div');w.className='lvp';w.innerHTML='<span class="lvpt"></span><div class="lvfx"></div><button type="button" class="lvau" hidden>자동 맞춤</button><div class="lvvp"></div><div class="lvbx"></div><div class="lvpc"></div>';$('lvCharts').appendChild(w);
-  var ch=LightweightCharts.createChart(w.lastChild,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#a3a09a',fontSize:(document.documentElement.classList.contains('tv')?20:12),fontFamily:"'Pretendard','Malgun Gothic',sans-serif"},grid:{vertLines:{color:'#17171a'},horzLines:{color:'#17171a'}},rightPriceScale:{borderColor:'#2a2a2e'},timeScale:{borderColor:'#2a2a2e',timeVisible:true,secondsVisible:false,rightOffset:6},crosshair:{mode:0},localization:{locale:'ko-KR'},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true}});
+  var ch=LightweightCharts.createChart(w.lastChild,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#a3a09a',fontSize:(document.documentElement.classList.contains('tv')?20:12),fontFamily:"'Pretendard','Malgun Gothic',sans-serif"},grid:{vertLines:{color:'#17171a'},horzLines:{color:'#17171a'}},rightPriceScale:{borderColor:'#2a2a2e'},timeScale:{borderColor:'#2a2a2e',timeVisible:true,secondsVisible:false,rightOffset:6,barSpacing:BS},crosshair:{mode:0},localization:{locale:'ko-KR'},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true}});
   var p={tf:t,el:w,chart:ch,bars:[],fx:w.children[1],au:w.children[2],vp:w.children[3],bx:w.children[4],bxd:[],srd:[],srl:[],pl:[],tl:[],vr:[],vpd:null};
   // 차트를 한 번 잡으면 자동 맞춤을 풀어 위아래·좌우로 자유롭게 움직임. '자동 맞춤'을 누르면 다시 따라감
   function free(){if(p.free)return;p.free=true;ch.priceScale('right').applyOptions({autoScale:false});p.au.hidden=false}
