@@ -204,7 +204,8 @@ function apply(x){
   for(i=0;i<x.a.length;i++){r=x.a[i];q=+r[1];if(q)bk.a[+r[0]]=q;else delete bk.a[+r[0]]}
   bk.id=x.u;dirty=true}
 function fit(){var n=8;if(!MQ.matches){var box=$('obA').parentNode,pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;height:100px;width:1px';box.appendChild(pr);var u=(pr.offsetHeight||100)/100;box.removeChild(pr);var h=box.clientHeight/u-54;n=Math.max(6,Math.min(22,Math.floor(h/2/(TV?31:36))))}if(n!==NR){NR=n;rows();dirty=true}}
-function tvz(){var z=Math.max(1,window.innerWidth/1440),a=$('app');a.style.zoom=z;a.style.height=(window.innerHeight/z)+'px';a.style.minHeight='0'}
+function tvz(){var pc=+((/[?&]zoom=(\d{2,3})/.exec(location.search)||[])[1]||100),z=Math.max(0.6,window.innerWidth/1760*Math.min(200,Math.max(50,pc))/100),a=$('app'); // 주소에 &zoom=110 처럼 붙이면 글자 크기를 조절
+  a.style.zoom=z;a.style.height=(window.innerHeight/z)+'px';a.style.minHeight='0'}
 function rows(){
   function mk(c){var h='',i;for(i=0;i<NR;i++)h+='<div class="ob '+c+'"><u></u><span>&nbsp;</span><b></b></div>';return h}
   $('obA').innerHTML=mk('a');$('obB').innerHTML=mk('b')}
