@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <meta name="robots" content="noindex,nofollow" /><title>
+    차독 | 풀오토 쇼츠 스튜디오
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090d13;
+      color: #edf3fb;
+      font:
+        15px/1.6 system-ui,
+        "Malgun Gothic",
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1090px;
+      margin: auto;
+      padding: 32px 20px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #26313c;
+      padding-bottom: 18px;
+    }
+    strong,
+    em {
+      color: #ffaa44;
+      font-weight: 900;
+    }
+    em {
+      font-size: 21px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+    p,
+    small,
+    label {
+      color: #aab8ca;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+    }
+    section {
+      background: #101721;
+      border: 1px solid #263340;
+      border-radius: 16px;
+      padding: 21px;
+      margin-top: 18px;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+    }
+    input,
+    select,
+    button,
+    a {
+      color: inherit;
+      background: #1b2634;
+      font: inherit;
+      border: 1px solid #38485d;
+      padding: 10px;
+      border-radius: 8px;
+      min-width: 0;
+    }
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin: 6px 0 14px;
+    }
+    button,
+    a {
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:hover,
+    a:hover {
+      border-color: #ffaa44;
+    }
+    #start {
+      background: #ffab43;
+      color: #141414;
+      flex: 1;
+    }
+    #status {
+      color: #4be2b0;
+      font-weight: bold;
+    }
+    #frame {
+      aspect-ratio: 5/3;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #080b10;
+      position: relative;
+    }
+    iframe {
+      border: 0;
+      width: 1000px;
+      height: 600px;
+      transform-origin: 0 0;
+      pointer-events: none;
+      display: block;
+    }
+    #empty {
+      position: absolute;
+      inset: 42% 0 auto;
+      text-align: center;
+      color: #8797ac;
+    }
+    #log {
+      max-height: 146px;
+      overflow: auto;
+      font-size: 13px;
+      color: #bccbde;
+    }
+    #log div {
+      border-top: 1px solid #26313c;
+      padding: 6px 0;
+    }
+    video {
+      width: 235px;
+      max-width: 100%;
+      display: block;
+      margin: auto;
+    }
+    #clips div {
+      margin: 12px 0;
+    }
+    progress {
+      width: 100%;
+      accent-color: #ffaf48;
+    }
+    fieldset {
+      padding: 0;
+      margin: 0;
+      border: 0;
+      min-width: 0;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #warn {
+      color: #f6b665;
+    }
+    @media (max-width: 790px) {
+      article {
+        display: block;
+      }
+      main {
+        padding: 15px;
+      }
+      section {
+        padding: 15px;
+      }
+    }
+  </style>
+  <body>
+    <main>
+      <header>
+        <h1><em>FULLAUTO</em>　쇼츠 스튜디오</h1>
+        <span id="status" role="status">시작 전</span>
+      </header>
+      <article>
+        <div>
+          <section>
+            <div class="row">
+              <h2>실시간 미리보기</h2>
+              <small id="quote">차독 · 15분봉</small>
+            </div>
+            <div id="frame">
+              <div id="empty">시작하면 차트가 연결됩니다.</div>
+            </div>
+            <progress value="0" max="1" id="bar"></progress
+            ><small id="state"
+              >체결 전 15초 → 체결 후 5분 → 세로 영상 22초</small
+            >
+            <p id="warn"></p>
+            <div id="log"></div>
+          </section>
+          <section>
+            <div class="row">
+              <h2>완성 영상</h2>
+              <small id="count">이번 실행 0편</small>
+            </div>
+            <video
+              id="player"
+              controls
+              playsinline
+              hidden
+              style="display: none"
+            ></video>
+            <div id="clips"></div>
+            <small
+              >최근 5편을 이 창에서 다시 받을 수 있습니다. 폴더 미지정 시 최근
+              5편만 남습니다. 창을 닫기 전에 다운로드해 주세요.</small
+            >
+          </section>
+        </div>
+        <section>
+          <h2>자동 제작 설정</h2>
+          <fieldset id="settings">
+            <div class="pair">
+              <label
+                >종목<select id="sym">
+                  <option>BTC</option>
+                  <option>ETH</option>
+                  <option>SOL</option>
+                  <option>XRP</option>
+                </select></label
+              >
+              <label
+                >실행당 최대 편수<input
+                  type="number"
+                  id="limit"
+                  min="1"
+                  max="50"
+                  value="3"
+              /></label>
+            </div>
+            <label
+              >최소 대형 체결액 (만 USDT)<input
+                id="threshold"
+                type="number"
+                min="10"
+                max="100000"
+                value="100"
+            /></label>
+            <label
+              >체결 이후 추적 시간<select id="duration">
+                <option value="300">5분</option>
+                <option value="60">1분</option>
+                <option value="30">30초</option>
+              </select></label
+            >
+            <label
+              >배경음악 · 선택 사항<input
+                id="music"
+                type="file"
+                accept="audio/*"
+            /></label>
+            <label
+              >음악 시작 지점 (초)<input
+                type="number"
+                id="offset"
+                min="0"
+                step="0.1"
+                value="54"
+            /></label>
+            <button id="folder">자동 저장 폴더 선택</button>
+            <p id="path">현재 창에만 보관</p>
+          </fieldset>
+          <div class="row">
+            <button id="start">자동 제작 시작</button
+            ><button id="stop" disabled>중지</button>
+          </div>
+          <p>
+            송출과 별개로 이 창에서만 처리합니다. PC용 Chrome 또는 Edge에서 다른
+            창에 가리지 않도록 열어 두세요. 최소화하거나 탭을 바꾸면 진행 중인
+            녹화가 취소됩니다.
+          </p>
+          <small
+            >거래소별 0.25초 동안 같은 방향의 체결을 합산합니다. 한 번에 한 건만
+            추적합니다. 이후 변동률은 바이낸스 차트 가격 기준입니다. 연결이 끊긴
+            구간은 사용하지 않습니다.</small
+          >
+          <p>
+            <small
+              >1080 × 1920 · MP4 우선, 지원되지 않으면 WebM. 파일과 음악을
+              서버에 올리지 않습니다. 녹화에는 사용 권한이 있는 음악만
+              선택하세요.</small
+            >
+          </p>
+        </section>
+      </article>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        now = () => Date.now(),
+        usd = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 0 }),
+        clock = (t) => new Date(t + 32400000).toISOString().slice(11, 19),
+        sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      let run = null,
+        folder = null,
+        urls = [];
+      const note = (s) => {
+        const e = document.createElement("div");
+        e.textContent = clock(now()) + "  " + s;
+        $("log").prepend(e);
+        while ($("log").children.length > 12) $("log").lastChild.remove();
+      };
+      function status(s, desc, v = 0) {
+        $("status").textContent = s;
+        $("state").textContent = desc;
+        $("bar").value = v;
+      }
+      function warn(s) {
+        $("warn").textContent = s;
+      }
+      if (!window.showDirectoryPicker) {
+        $("folder").disabled = true;
+        $("path").textContent = "이 브라우저는 수동 다운로드만 지원합니다.";
+      }
+      $("folder").onclick = async () => {
+        try {
+          if (folder) {
+            folder = null;
+            $("path").textContent = "현재 창에만 보관";
+            return;
+          }
+          folder = await showDirectoryPicker({ mode: "readwrite" });
+          $("path").textContent = folder.name + " · 다시 누르면 해제";
+        } catch (e) {
+          if (e.name !== "AbortError") warn("저장 폴더 권한을 확인해 주세요.");
+        }
+      };
+      function finish(r, msg) {
+        if (!r || run !== r) return;
+        run = null;
+        clearInterval(r.timer);
+        r.observer?.disconnect();
+        r.frame?.remove();
+        r.frames = [];
+        r.audio?.close().catch(() => {});
+        r.rec?.stream.getTracks().forEach((t) => t.stop());
+        $("empty").hidden = false;
+        $("settings").disabled = false;
+        $("start").disabled = false;
+        $("stop").disabled = true;
+        status("중지됨", msg);
+        note(msg);
+      }
+      $("stop").onclick = () =>
+        finish(run, "제작을 중지했습니다. 완성된 파일은 유지됩니다.");
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && run)
+          finish(
+            run,
+            "화면이 숨겨져 중지했습니다. 창을 다시 열고 시작해 주세요.",
+          );
+      });
+      function resize() {
+        if (run?.frame)
+          run.frame.style.transform =
+            "scale(" + $("frame").clientWidth / 1000 + ")";
+      }
+      new ResizeObserver(resize).observe($("frame"));
+      function mime(audio) {
+        let types = audio
+          ? [
+              "video/mp4;codecs=avc1.420028,mp4a.40.2",
+              "video/webm;codecs=vp8,opus",
+            ]
+          : ["video/mp4;codecs=avc1.420028", "video/webm;codecs=vp8"];
+        return types.find((t) => MediaRecorder.isTypeSupported(t));
+      }
+      $("start").onclick = async () => {
+        if (run) return;
+        for (let el of document.querySelectorAll("input"))
+          if (!el.reportValidity()) return;
+        const r = (run = {
+          sym: $("sym").value,
+          min: +$("threshold").value * 10000,
+          period: +$("duration").value * 1000,
+          max: +$("limit").value,
+          offset: +$("offset").value,
+          frames: [],
+          count: 0,
+          last: 0,
+          folder,
+        });
+        $("settings").disabled = true;
+        $("start").disabled = true;
+        $("stop").disabled = false;
+        $("count").textContent = "이번 실행 0편";
+        warn("");
+        status("준비 중", "영상 형식과 음원을 확인합니다.");
+        try {
+          const file = $("music").files[0];
+          r.mime = mime(!!file);
+          if (!r.mime) throw Error("녹화 코덱을 지원하지 않습니다.");
+          if (file) {
+            r.audio = new AudioContext();
+            await r.audio.resume();
+            r.music = await r.audio.decodeAudioData(await file.arrayBuffer());
+            if (r.music.duration < r.offset + 22)
+              throw Error("음악 시작 위치 이후에 22초 이상이 필요합니다.");
+          }
+          if (run !== r) return;
+          if (!r.mime.includes("mp4"))
+            warn("이 환경에서는 WebM으로 저장됩니다.");
+          note(
+            (r.mime.includes("mp4") ? "MP4" : "WebM") +
+              " · " +
+              (file ? "음악 " + r.offset + "초부터" : "무음") +
+              " · " +
+              r.sym,
+          );
+          // One isolated instance of the live view supplies both the chart and the trade events.
+          const f = (r.frame = document.createElement("iframe"));
+          f.title = "차트 원본";
+          f.tabIndex = -1;
+          f.onload = () => {
+            if (run !== r) return;
+            try {
+              const doc = f.contentDocument;
+              doc.documentElement.classList.replace("em-whale", "em-chart");
+              const px = doc.getElementById("sPx");
+              if (!px) throw Error();
+              r.observer = new MutationObserver(() => {
+                r.last = now();
+              });
+              r.observer.observe(px, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+              });
+              r.timer = setInterval(() => sample(r), 333);
+              status("연결 중", "실시간 가격과 캔들을 기다립니다.");
+            } catch {
+              finish(
+                r,
+                "차트에 연결할 수 없습니다. 홈페이지에서 다시 열어 주세요.",
+              );
+            }
+          };
+          f.src =
+            "/live.html?v=13&em=whale&c=" +
+            r.sym +
+            "&tf=15m&bs=9&nobox=1&rtx=1&dot=0.75";
+          $("empty").hidden = true;
+          $("frame").append(f);
+          resize();
+          status("연결 중", "차트 데이터를 기다립니다.");
+        } catch (e) {
+          finish(r, e.message);
+        }
+      };
+      function reset(r, reason) {
+        r.ready = false;
+        if (r.event) note("제작 취소 · " + reason);
+        r.frames = [];
+        r.event = null;
+        status("데이터 대기", reason);
+      }
+      window.addEventListener("message", (e) => {
+        const r = run,
+          d = e.data;
+        if (
+          !r?.frame ||
+          e.source !== r.frame.contentWindow ||
+          e.origin !== location.origin ||
+          r.event ||
+          r.rendering ||
+          !r.ready ||
+          !d ||
+          d.fa !== "whale" ||
+          d.sym !== r.sym
+        )
+          return;
+        const t = now(),
+          prev = r.frames.at(-1);
+        if (
+          !prev ||
+          t - prev.t > 1200 ||
+          t - r.last > 4000 ||
+          ![d.t, d.p, d.v].every(Number.isFinite) ||
+          d.v < r.min ||
+          d.p <= 0 ||
+          Math.abs(t - d.t) > 5000 ||
+          typeof d.buy !== "boolean" ||
+          !["바이낸스", "바이비트", "OKX", "비트겟"].includes(d.ex)
+        )
+          return;
+        r.event = { ...d, at: t, ref: prev.price };
+        note(
+          d.ex + " " + (d.buy ? "매수 " : "매도 ") + usd(d.v) + " USDT 감지",
+        );
+      });
+      async function sample(r) {
+        if (run !== r || r.busy || r.rendering) return;
+        const t = now(),
+          prev = r.frames.at(-1);
+        if (t - r.last > 5000 || (prev && t - prev.t > 2200)) {
+          r.ready = false;
+          reset(r, "가격 수신 또는 캡처 지연 · 새 데이터로 다시 준비합니다.");
+          return;
+        }
+        if (
+          r.event &&
+          t - r.event.at > 4000 &&
+          prev &&
+          t - prev.t < 850 &&
+          t - r.event.at < r.period
+        )
+          return;
+        r.busy = true;
+        try {
+          const pane = r.frame.contentWindow.lvPanes?.()[0],
+            price = pane?.bars.at(-1)?.close;
+          if (!Number.isFinite(price) || price <= 0) {
+            r.ready = false;
+            reset(r, "봉 데이터 대기");
+            return;
+          }
+          const shot = pane.chart.takeScreenshot();
+          if (shot.width < 300 || shot.height < 200)
+            throw Error("차트 크기 오류");
+          const c = (r.small ??= document.createElement("canvas"));
+          if (c.width !== 1000) {
+            c.width = 1000;
+            c.height = 600;
+          }
+          const g = c.getContext("2d");
+          g.fillStyle = "#101012";
+          g.fillRect(0, 0, 1000, 600);
+          g.drawImage(shot, 0, 0, 1000, 600);
+          const blob = await new Promise((resolve) =>
+            c.toBlob(resolve, "image/jpeg", 0.94),
+          );
+          if (!blob) throw Error("화면 저장 실패");
+          if (run !== r) return;
+          r.frames.push({ t, price, blob });
+          $("quote").textContent =
+            r.sym + " / USDT   " + price + "  ·  " + clock(t);
+          if (!r.event) {
+            while (r.frames.length > 1 && t - r.frames[1].t >= 15000)
+              r.frames.shift();
+            const age = t - r.frames[0].t;
+            r.ready = age >= 15000;
+            status(
+              r.ready ? "체결 감시 중" : "사전 녹화 중",
+              r.ready
+                ? usd(r.min) + " USDT 이상 감지 시 자동 제작합니다."
+                : "체결 전 구간 확보 중 · " +
+                    Math.floor(age / 1000) +
+                    " / 15초",
+              age / 15000,
+            );
+          } else {
+            const elapsed = t - r.event.at;
+            status(
+              "체결 추적 중",
+              r.event.ex +
+                " · " +
+                Math.floor(elapsed / 1000) +
+                " / " +
+                r.period / 1000 +
+                "초",
+              elapsed / r.period,
+            );
+            if (elapsed >= r.period) {
+              r.rendering = true;
+              const video = await render(r);
+              if (run === r) await save(r, video);
+              if (run === r) {
+                r.frames = [];
+                r.event = null;
+                r.ready = false;
+                r.rendering = false;
+                if (r.count >= r.max)
+                  finish(r, "설정한 편수를 모두 제작했습니다.");
+              }
+            }
+          }
+        } catch (e) {
+          finish(r, "제작 중단 · " + e.message);
+        } finally {
+          r.busy = false;
+        }
+      }
+      function paint(g, r, s, img, frame) {
+        const d = r.event,
+          accent = d.buy ? "#45ebad" : "#ff6979",
+          side = d.buy ? "매수" : "매도",
+          amber = "#ffad43",
+          white = "#f2f6fc",
+          muted = "#acbccd",
+          sec = r.period / 1000;
+        const period = sec >= 60 ? sec / 60 + "분" : sec + "초",
+          pct = (r.frames.at(-1).price / d.ref - 1) * 100;
+        function rect(x, y, w, h, c) {
+          g.fillStyle = c;
+          g.fillRect(x, y, w, h);
+        }
+        function text(str, y, size, color = white, x = 64, max = 870) {
+          g.fillStyle = color;
+          g.font =
+            "bold " + size + 'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
+          g.fillText(str, x, y, max);
+        }
+        rect(0, 0, 1080, 1920, "#090e16");
+        rect(0, 0, (1080 * s) / 22, 10, amber);
+        text("차독   /   FULLAUTO", 166, 46, amber);
+        text(r.sym + " · 15분봉", 166, 40, muted, 682, 265);
+        const result = s >= 16;
+        text(
+          result ? period + " 뒤 가격 변화" : d.ex + "  ·  대형 " + side,
+          321,
+          78,
+        );
+        text(
+          result
+            ? (pct > 0 ? "+" : "") + pct.toFixed(2) + "%"
+            : usd(d.v) + " USDT",
+          474,
+          116,
+          result ? (pct >= 0 ? "#45ebad" : "#ff6979") : accent,
+        );
+        rect(36, 534, 1008, 608, "#33445a");
+        g.drawImage(img, 40, 538, 1000, 600);
+        text(clock(frame.t) + " KST   ·   바이낸스 차트", 1208, 40, muted);
+        text(
+          frame.price.toLocaleString("en-US", { maximumFractionDigits: 6 }) +
+            " USDT",
+          1301,
+          66,
+        );
+        if (s < 4) {
+          text("체결 전 15초를 살펴보겠습니다.", 1435, 56);
+          text("이후 " + period + "간 어떻게 움직였을까요?", 1532, 53, amber);
+        } else if (s < 7) {
+          text(
+            clock(d.t) + "  " + side + " 체결이 감지됐습니다.",
+            1435,
+            54,
+            accent,
+          );
+          text(
+            "평균 체결가  " +
+              d.p.toLocaleString("en-US", { maximumFractionDigits: 6 }) +
+              " USDT",
+            1532,
+            46,
+          );
+        } else if (!result) {
+          text(
+            "체결 후 " +
+              Math.max(0, Math.floor((frame.t - d.at) / 1000)) +
+              "초  /  " +
+              period,
+            1435,
+            70,
+            amber,
+          );
+          text("실제 차트 기록을 빠르게 재생합니다.", 1532, 47);
+        } else {
+          text("감지 직전 차트 가격 " + d.ref + " USDT 기준", 1435, 47);
+          text("실시간 체결은 차독 LIVE에서 확인하세요.", 1532, 46, amber);
+        }
+        text(
+          "거래소별 0.25초 합산   ·   TradingView Lightweight Charts™",
+          1674,
+          29,
+          muted,
+        );
+      }
+      async function render(r) {
+        const c = document.createElement("canvas");
+        c.width = 1080;
+        c.height = 1920;
+        const g = c.getContext("2d", { alpha: false }),
+          stream = c.captureStream(30);
+        let source, bitmap, rec;
+        const parts = [];
+        try {
+          if (r.music) {
+            await r.audio.resume();
+            const out = r.audio.createMediaStreamDestination(),
+              gain = r.audio.createGain();
+            source = r.audio.createBufferSource();
+            source.buffer = r.music;
+            source.connect(gain);
+            gain.connect(out);
+            stream.addTrack(out.stream.getAudioTracks()[0]);
+            const t = r.audio.currentTime;
+            gain.gain.setValueAtTime(0.78, t);
+            gain.gain.setValueAtTime(0.78, t + 21.3);
+            gain.gain.linearRampToValueAtTime(0, t + 22);
+          }
+          rec = r.rec = new MediaRecorder(stream, {
+            mimeType: r.mime,
+            videoBitsPerSecond: 8500000,
+            audioBitsPerSecond: 192000,
+          });
+          let error;
+          rec.onerror = (e) => {
+            error = e.error || Error("인코더 오류");
+          };
+          rec.ondataavailable = (e) => {
+            if (e.data.size) parts.push(e.data);
+          };
+          const stopped = new Promise((ok) => (rec.onstop = ok));
+          // Real chart time maps to 4 seconds of lead-in, 3 seconds around detection,
+          // 9 seconds of accelerated replay, and 6 seconds of results.
+          const frames = r.frames,
+            d = r.event;
+          let i = 0,
+            idx = -1;
+          bitmap = await createImageBitmap(frames[0].blob);
+          idx = 0;
+          if (run !== r) throw Error("중지");
+          paint(g, r, 0, bitmap, frames[0]);
+          rec.start(1000);
+          source?.start(0, r.offset, 22);
+          const start = performance.now();
+          while (run === r) {
+            const s = (performance.now() - start) / 1000;
+            if (s >= 22) break;
+            if (error) throw error;
+            const target =
+              d.at +
+              (s < 4
+                ? -15000 + s * 3750
+                : s < 7
+                  ? (s - 4) * 1000
+                  : s < 16
+                    ? 3000 + ((s - 7) / 9) * (r.period - 3000)
+                    : Infinity);
+            while (i + 1 < frames.length && frames[i + 1].t <= target) i++;
+            if (idx !== i) {
+              bitmap.close();
+              bitmap = await createImageBitmap(frames[i].blob);
+              idx = i;
+            }
+            paint(g, r, s, bitmap, frames[i]);
+            status(
+              "영상 편집 중",
+              "세로 영상 저장 중 · " + Math.floor((s / 22) * 100) + "%",
+              s / 22,
+            );
+            await sleep(32);
+          }
+          if (run !== r) throw Error("중지");
+          if (rec.state !== "inactive") rec.stop();
+          await stopped;
+          if (error || !parts.length || i !== frames.length - 1)
+            throw error || Error("인코딩 미완료");
+          return new Blob(parts, { type: r.mime.split(";")[0] });
+        } finally {
+          bitmap?.close();
+          stream.getTracks().forEach((t) => t.stop());
+          source?.disconnect();
+          r.rec = null;
+        }
+      }
+      async function save(r, blob) {
+        const name =
+          "Chadok_" +
+          r.sym +
+          "_" +
+          new Date(r.event.at + 32400000)
+            .toISOString()
+            .slice(0, 19)
+            .replace(/[^0-9]/g, "") +
+          "_" +
+          crypto.randomUUID().slice(0, 8) +
+          (blob.type === "video/mp4" ? ".mp4" : ".webm");
+        const url = URL.createObjectURL(blob),
+          link = document.createElement("a"),
+          row = document.createElement("div"),
+          btn = document.createElement("button");
+        link.href = url;
+        link.download = name;
+        link.textContent = "저장 · " + blob.type.slice(6).toUpperCase();
+        btn.textContent =
+          clock(r.event.at) +
+          " " +
+          r.sym +
+          " " +
+          (r.event.buy ? "매수" : "매도") +
+          " ▶";
+        btn.onclick = () => {
+          $("player").src = url;
+          $("player").style.display = "block";
+        };
+        row.className = "row";
+        row.append(btn, link);
+        $("clips").prepend(row);
+        urls.unshift(url);
+        btn.onclick();
+        if (urls.length > 5) {
+          URL.revokeObjectURL(urls.pop());
+          $("clips").lastChild.remove();
+        }
+        $("count").textContent = "이번 실행 " + ++r.count + "편";
+        note("편집 완료 · " + name);
+        if (r.folder) {
+          try {
+            const file = await r.folder.getFileHandle(name, { create: true }),
+              writer = await file.createWritable();
+            await writer.write(blob);
+            await writer.close();
+            note("폴더에 저장했습니다.");
+          } catch {
+            warn("폴더에 쓸 수 없습니다. 완성 영상의 저장 버튼을 눌러 주세요.");
+            finish(r, "자동 저장 오류");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
