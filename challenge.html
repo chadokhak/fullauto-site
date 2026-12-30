@@ -118,6 +118,48 @@ body.tvm .wdp,body.tvm .top5p{display:flex}
 body.tvm .cum{display:block;flex:0 0 104px;border-top:1px solid #1f1f23;position:relative}
 .cum .cl{position:absolute;left:12px;top:7px;font-size:13px;font-weight:800;color:#e9e6e0;z-index:2;white-space:nowrap}.cum .cl b{margin-left:8px;font-variant-numeric:tabular-nums}.cum .cl span{margin-left:10px;font-size:11.5px;font-weight:600;color:#77746e}
 .cum svg{position:absolute;left:0;top:0;width:100%;height:100%}
+
+/* 방송 화면 세로 버전(tv=1&vt=1): 쇼츠 피드에 뜨는 9:16 화면. 위에서부터 차트 → 고래 동향 → 고래 체결 (호가창 · 최대 체결 칸 없음) */
+.vurl{display:none}
+body.tvv #app{display:flex!important;flex-direction:column}
+body.tvv .brand{height:auto!important;flex:none;flex-wrap:wrap;gap:2px 10px!important;padding:9px 14px 8px!important}
+body.tvv .brand .logo{font-size:24px!important}
+body.tvv .ttl,body.tvv .bdg{display:none!important}
+body.tvv .vurl{display:block;margin-left:auto;font-weight:800;font-size:17px;color:#ff9a4d;letter-spacing:.2px}
+body.tvv .tvn{flex:0 0 100%!important;font-size:13px!important;text-align:left!important;color:#b9b4ac!important;font-weight:700!important}
+body.tvv .tick{flex:none;flex-wrap:nowrap!important;gap:16px!important;padding:9px 14px!important;min-height:0!important}
+body.tvv .syms,body.tvv .tick .kv,body.tvv .tick .sp,body.tvv .tick .left{display:none!important}
+body.tvv .px{font-size:34px!important;flex:none}
+body.tvv .ls{flex:1 1 0;width:auto!important;min-width:0}
+body.tvv .wrap{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;flex:1 1 0;min-height:0;gap:8px!important;padding:8px!important}
+body.tvv .lcol{display:contents!important}
+body.tvv .trow{order:1;flex:1 1 0;min-height:0;display:flex!important}
+body.tvv .chp{flex:1 1 0;height:auto!important;min-width:0;order:0}
+body.tvv .cum{flex:0 0 50px!important}
+body.tvv .cum .cl{top:50%;transform:translateY(-50%)}body.tvv .cum .cl span{display:none}
+body.tvv .cum svg{left:215px;width:calc(100% - 215px)}
+body.tvv .rcol{order:2;flex:none;display:flex!important;flex-direction:column;gap:8px!important}
+body.tvv .top5p{display:none!important}
+body.tvv .wdp{order:1;flex:none}
+body.tvv .wdp .ph{height:34px;font-size:14.5px}
+body.tvv .wd{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;padding:10px 12px 12px}
+body.tvv .wbar{grid-column:1/-1}
+body.tvv .wkv{display:contents}
+body.tvv .wnet{margin:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:7px 10px}
+body.tvv .wnet span{font-size:12.5px;color:#8f8b84;font-weight:600}
+body.tvv .wnet b{font-size:21px}
+body.tvv .wmini{display:none}
+body.tvv .whp{order:2;flex:none!important;height:186px!important}
+body.tvv .whp .ph{height:40px}body.tvv .sdb{display:none!important}
+body.tvv .posp{display:none!important}
+body.tvv .tabs{display:none!important}
+body.tvv .mk{min-height:0!important;height:58px!important}
+body.tvv .mkr{display:none}
+body.tvv .mkt{flex-direction:row;flex-wrap:wrap;gap:2px 8px!important;padding:6px 12px!important;background:none}
+body.tvv .mkt svg{width:17px;height:17px}
+body.tvv .mkt b{font-size:14px!important;white-space:normal}
+body.tvv .mkt span{font-size:14px!important}
+body.tvv .foot{display:none!important}
 </style></head><body>
 <div class="gate" id="gate">
  <div class="gbox"><a class="logo" href="/">FULL<b>AUTO</b></a><h1>풀오토 모의투자<br><em>14일 체험</em></h1>
@@ -129,7 +171,7 @@ body.tvm .cum{display:block;flex:0 0 104px;border-top:1px solid #1f1f23;position
    <a id="gAsk" class="gask" target="_blank" rel="noopener">14일 체험 신청하기</a></div></div>
 </div>
 <div id="app" hidden>
- <div class="brand"><a class="logo" href="/">FULL<b>AUTO</b></a><div class="ttl">모의투자 14일 체험</div><span class="bdg">모의 계좌 · 가상 10,000 USDT</span><div class="tvn">거래소 아닙니다. 풀오토 홈페이지 실시간 모의투자 화면입니다.</div>
+ <div class="brand"><a class="logo" href="/">FULL<b>AUTO</b></a><span class="vurl">fullauto.kr</span><div class="ttl">모의투자 14일 체험</div><span class="bdg">모의 계좌 · 가상 10,000 USDT</span><div class="tvn">거래소 아닙니다. 풀오토 홈페이지 실시간 모의투자 화면입니다.</div>
   <div class="sp"></div><div class="left">열람 기간 <b id="tLeft">-</b> 남음</div><a class="go" id="go" target="_blank" rel="noopener">실전으로 시작하기</a></div>
  <div class="tick">
   <div class="syms" id="syms"></div>
@@ -170,7 +212,7 @@ body.tvm .cum{display:block;flex:0 0 104px;border-top:1px solid #1f1f23;position
 var API='https://13-239-61-213.sslip.io',TG='https://t.me/Chadok_Fullauto';
 var $=function(i){return document.getElementById(i)};
 var SY={BTC:'비트코인',ETH:'이더리움',XRP:'리플',SOL:'솔라나'},TF=[['1m','1분'],['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간'],['1d','1일']];
-var sym='BTC',tf='15m',tab='pos',tok='',code='',st=null,wss=[],wsGen=0,timer=null,fundT=0,bk=null,dirty=false,lastP=0,shownP=0,snapAt=0,NR=8,STEP={BTC:1,ETH:0.1,XRP:0.0002,SOL:0.02},DEC={BTC:0,ETH:1,XRP:4,SOL:2},TKD={BTC:1,ETH:2,XRP:4,SOL:2},KST=32400e3,MQ=window.matchMedia?window.matchMedia('(max-width:820px)'):{matches:false},TV=/[?&]tv=1/.test(location.search),snd=false,sndSt='';
+var sym='BTC',tf='15m',tab='pos',tok='',code='',st=null,wss=[],wsGen=0,timer=null,fundT=0,bk=null,dirty=false,lastP=0,shownP=0,snapAt=0,NR=8,STEP={BTC:1,ETH:0.1,XRP:0.0002,SOL:0.02},DEC={BTC:0,ETH:1,XRP:4,SOL:2},TKD={BTC:1,ETH:2,XRP:4,SOL:2},KST=32400e3,MQ=window.matchMedia?window.matchMedia('(max-width:820px)'):{matches:false},TV=/[?&]tv=1/.test(location.search),TVV=/[?&]tv=1/.test(location.search)&&/[?&]vt=1/.test(location.search),snd=false,sndSt='';
 var WHY={none:'승인되지 않은 번호입니다',expired:'열람 기간이 끝났습니다',revoked:'열람이 중지된 번호입니다',devices:'이미 기기 2대에서 사용 중인 번호입니다',locked:'여러 번 틀려 잠겼습니다. 15분 뒤 다시 시도해 주세요',net:'서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요'};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function dev(){var d=ls('faDev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g,'');ls('faDev',d)}return d}
@@ -218,7 +260,7 @@ function setSym(k,force){
   btns($('tfs'),TF,tf,function(x){tf=x;setSym(sym,true)});
   $('cNm').textContent=cn(sym)+' '+sym+' / USDT';
   wdraw();
-  $('fCh').src='/live.html?v=13&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=13&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1&wt=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
+  $('fCh').src='/live.html?v=14&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=14&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1&wt=1':'')+(TVV?'&noth=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
   fundT=0;$('mL').textContent='롱 -';$('mS').textContent='숏 -';['px','hi','lo','fd','fd2','fdT','obM'].forEach(function(i){$(i).firstChild?$(i).firstChild.nodeValue='-':$(i).textContent='-'});$('obSp').textContent='';
   feed();ratio();sendPos()}
 function feed(){ // 호가 변동분과 체결가는 받는 주소가 서로 다름
@@ -244,8 +286,8 @@ function apply(x){
   for(i=0;i<x.a.length;i++){r=x.a[i];q=+r[1];if(q)bk.a[+r[0]]=q;else delete bk.a[+r[0]]}
   bk.id=x.u;dirty=true}
 function fit(){var n=8;if(!MQ.matches){var box=$('obA').parentNode,pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;height:100px;width:1px';box.appendChild(pr);var u=(pr.offsetHeight||100)/100;box.removeChild(pr);var h=box.clientHeight/u-54;n=Math.max(6,Math.min(22,Math.floor(h/2/(TV?31:36))))}if(n!==NR){NR=n;rows();dirty=true}}
-function tvz(){var pc=+((/[?&]zoom=(\d{2,3})/.exec(location.search)||[])[1]||100),z=Math.max(0.6,window.innerWidth/1760*Math.min(200,Math.max(50,pc))/100),a=$('app'); // 주소에 &zoom=110 처럼 붙이면 글자 크기를 조절
-  a.style.zoom=z;var cz=+((/[?&]chart=(\d{2,3})/.exec(location.search)||[])[1]||115);$('fCh').style.zoom=Math.min(250,Math.max(80,cz))/100; // &chart=170 처럼 붙이면 차트 안 크기 조절
+function tvz(){var pc=+((/[?&]zoom=(\d{2,3})/.exec(location.search)||[])[1]||100),z=Math.max(0.6,window.innerWidth/(TVV?600:1760)*Math.min(200,Math.max(50,pc))/100),a=$('app'); // 주소에 &zoom=110 처럼 붙이면 글자 크기를 조절
+  a.style.zoom=z;var cz=+((/[?&]chart=(\d{2,3})/.exec(location.search)||[])[1]||(TVV?100:115));$('fCh').style.zoom=Math.min(250,Math.max(80,cz))/100; // &chart=170 처럼 붙이면 차트 안 크기 조절
   a.style.height=(window.innerHeight/z)+'px';a.style.minHeight='0'}
 function rows(){
   function mk(c){var h='',i;for(i=0;i<NR;i++)h+='<div class="ob '+c+'"><u></u><span>&nbsp;</span><b></b></div>';return h}
@@ -347,8 +389,9 @@ function wdraw(){if(!TV)return;var w=wget(sym),lim=Date.now()-3600e3;while(w.lis
   $('cumV').textContent=(c>=0?'+':'−')+wamt(c)+' USDT';$('cumV').className=c>=0?'wg':'wr'}
 if(TV){window.addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d||d.fa!=='whale')return;wadd(d)});setInterval(wdraw,5000)}
 ['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,function(){if(snd)wake()},true)});
-snd=TV?!/[?&]snd=0/.test(location.search):ls('faSnd')==='1';sdBtn();
+snd=TVV?/[?&]snd=1/.test(location.search):TV?!/[?&]snd=0/.test(location.search):ls('faSnd')==='1'; // 세로 화면은 가로 화면과 같이 켜 두는 것이라 소리를 기본으로 끔 (겹쳐 울리지 않게)
+sdBtn();
 $('sd').onclick=function(){snd=!snd;if(!snd)sndSt='';if(!TV)ls('faSnd',snd?'1':'0');sdBtn();try{$('fWh').contentWindow.postMessage({fa:'snd',on:snd},location.origin)}catch(e){}gev('sound_'+(snd?'on':'off'))};
-if(TV){document.body.className='tvm';tvz();window.addEventListener('resize',function(){tvz();fit()});open_()}else{var saved=ls('faCode');if(saved&&/^\d{8}$/.test(saved)){$('gIn').value=saved;login(saved,true)}}
+if(TV){document.body.className='tvm'+(TVV?' tvv':'');tvz();window.addEventListener('resize',function(){tvz();fit()});open_()}else{var saved=ls('faCode');if(saved&&/^\d{8}$/.test(saved)){$('gIn').value=saved;login(saved,true)}}
 })();
 </script></body></html>
