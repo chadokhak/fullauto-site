@@ -394,12 +394,14 @@ function mkPane(t){
     var lkKey=function(){return 'lvLock_'+sym+'_'+p.tf};
     var lkView=function(){try{var r=w.getBoundingClientRect(),Hh=r.height-ch.timeScale().height();if(!(Hh>50))return null;var top=p.cs.coordinateToPrice(0),bot=p.cs.coordinateToPrice(Hh);return top===null||bot===null||!(top>bot)?null:[bot,top]}catch(e){return null}};
     var lkSet=function(bot,top){var ns=top-bot;if(!(ns>0))return;p.mr=[bot+ns*0.1,top-ns*0.1];p.free=true;ch.priceScale('right').applyOptions({autoScale:true});clearTimeout(p.mt);p.mt=setTimeout(function(){ch.priceScale('right').applyOptions({autoScale:false});p.mr=null},260)};
+    var LKOFF=6; // 따로 고정해 두지 않았을 때: 마지막 봉 오른쪽에 봉 6개만큼만 비워 둠
+    var lkAt=function(off){try{var ts=ch.timeScale(),r=ts.getVisibleLogicalRange();if(!r||!p.bars.length)return;var len=r.to-r.from,to=p.bars.length-1+off;if(!(len>3))return;ts.setVisibleLogicalRange({from:to-len,to:to})}catch(e){}}; // 봉 크기는 그대로 두고 마지막 봉이 오른쪽 끝에서 off 칸 떨어지게 옮김
     p.au.textContent='이 화면 고정';
-    p.au.onclick=function(){p.au.hidden=true;try{var v=lkView(),last=p.bars.length?p.bars[p.bars.length-1].close:0,ts=ch.timeScale();if(v&&last>0)localStorage.setItem(lkKey(),JSON.stringify({bs:ts.options().barSpacing,sp:ts.scrollPosition(),up:v[1]/last-1,dn:1-v[0]/last}))}catch(e){}};
-    p.lkLoad=function(){try{var d=JSON.parse(localStorage.getItem(lkKey())||'null');if(!d||!p.bars.length)return;var last=p.bars[p.bars.length-1].close,ts=ch.timeScale();if(d.bs>0)ts.applyOptions({barSpacing:d.bs});if(isFinite(d.sp))ts.scrollToPosition(d.sp,false);lkSet(last*(1-d.dn),last*(1+d.up));p.au.hidden=true}catch(e){}};
+    p.au.onclick=function(){p.au.hidden=true;try{var v=lkView(),last=p.bars.length?p.bars[p.bars.length-1].close:0,ts=ch.timeScale();var r=ts.getVisibleLogicalRange(),off=r?Math.max(-3000,Math.min(600,r.to-(p.bars.length-1))):LKOFF;if(v&&last>0)localStorage.setItem(lkKey(),JSON.stringify({bs:ts.options().barSpacing,off:off,up:v[1]/last-1,dn:1-v[0]/last}))}catch(e){}};
+    p.lkLoad=function(){try{var d=JSON.parse(localStorage.getItem(lkKey())||'null');if(!p.bars.length)return;var last=p.bars[p.bars.length-1].close,ts=ch.timeScale();if(d&&d.bs>0)ts.applyOptions({barSpacing:d.bs});lkAt(d&&isFinite(d.off)?d.off:LKOFF);if(!d)return;lkSet(last*(1-d.dn),last*(1+d.up));p.au.hidden=true}catch(e){}};
     p.lkKeep=function(px){ // 고정해 둔 화면에서 가격이 화면 밖으로 완전히 나가면 크기는 그대로 두고 가격이 가운데 오게만 옮김
       if(!p.free||p.mr)return;var n=Date.now();if(n-(p.lkT||0)<2000)return;p.lkT=n;var v=lkView();if(!v)return;if(px>v[1]||px<v[0]){var h=(v[1]-v[0])/2;lkSet(px-h,px+h)}};
-    w.lastChild.addEventListener('dblclick',function(){try{localStorage.removeItem(lkKey())}catch(e){}clearTimeout(p.mt);p.mr=null;p.free=false;p.au.hidden=true;ch.priceScale('right').applyOptions({autoScale:true});ch.timeScale().scrollToRealTime()});
+    w.lastChild.addEventListener('dblclick',function(){try{localStorage.removeItem(lkKey())}catch(e){}clearTimeout(p.mt);p.mr=null;p.free=false;p.au.hidden=true;ch.priceScale('right').applyOptions({autoScale:true});ch.timeScale().applyOptions({barSpacing:BS});lkAt(LKOFF)});
   }
   p.cs=ch.addCandlestickSeries({upColor:'#2ebd85',downColor:'#f6465d',borderUpColor:'#2ebd85',borderDownColor:'#f6465d',wickUpColor:'#2ebd85',wickDownColor:'#f6465d'});
   p.cs.applyOptions({autoscaleInfoProvider:function(orig){return p.mr?{priceRange:{minValue:p.mr[0],maxValue:p.mr[1]}}:orig()}});
@@ -429,7 +431,7 @@ function loadBars(p,keep){ // keep: 보고 있던 자리를 그대로 둠 (빠�
 function upBar(p,b){
   if(!p.bars.length)return;var l=p.bars[p.bars.length-1];
   if(b.time===l.time){p.bars[p.bars.length-1]=b;var nw=Date.now();if(!p.adT||nw-p.adT>5000){p.adT=nw;setTimeout(function(){autoDraw(p,true)},0)}} // 진행 중인 봉이 움직이는 동안에도 5초마다 작도를 다시 계산 (지금 봉이 찍은 저점 · 고점도 바로 반영)
-  else if(b.time>l.time){var q0=null;if(p.free){try{q0={r:p.chart.timeScale().getVisibleLogicalRange(),pi:p.bars.length-1}}catch(e){}}p.bars.push(b);p.adT=Date.now();setTimeout(function(){autoDraw(p)},0)}else return;
+  else if(b.time>l.time){var q0=null;if(p.free||LOCK){try{q0={r:p.chart.timeScale().getVisibleLogicalRange(),pi:p.bars.length-1}}catch(e){}}p.bars.push(b);p.adT=Date.now();setTimeout(function(){autoDraw(p)},0)}else return;
   p.cs.update(b);p.vs.update(vbar(b));if(p.lkKeep)p.lkKeep(b.close);
   // 화면을 직접 잡아 고정해 둔 상태에서는 새 봉이 생겨도 화면이 안 따라가고 멈춰 있었음 → 마지막 봉을 보고 있었다면 봉 한 개만큼 같이 밀어서 크기·가격 범위는 그대로 두고 새 봉을 따라감
   if(q0&&q0.r&&q0.r.to>=q0.pi-0.5){try{var r1=p.chart.timeScale().getVisibleLogicalRange();if(r1&&Math.abs(r1.from-q0.r.from)<0.01)p.chart.timeScale().setVisibleLogicalRange({from:q0.r.from+1,to:q0.r.to+1})}catch(e){}}

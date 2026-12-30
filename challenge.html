@@ -218,7 +218,7 @@ function setSym(k,force){
   btns($('tfs'),TF,tf,function(x){tf=x;setSym(sym,true)});
   $('cNm').textContent=cn(sym)+' '+sym+' / USDT';
   wdraw();
-  $('fCh').src='/live.html?v=12&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=12&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1&wt=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
+  $('fCh').src='/live.html?v=13&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=13&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1&wt=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
   fundT=0;$('mL').textContent='롱 -';$('mS').textContent='숏 -';['px','hi','lo','fd','fd2','fdT','obM'].forEach(function(i){$(i).firstChild?$(i).firstChild.nodeValue='-':$(i).textContent='-'});$('obSp').textContent='';
   feed();ratio();sendPos()}
 function feed(){ // 호가 변동분과 체결가는 받는 주소가 서로 다름
@@ -339,7 +339,7 @@ function wdraw(){if(!TV)return;var w=wget(sym),lim=Date.now()-3600e3;while(w.lis
   var ks=Object.keys(w.m).map(Number).sort(function(x,y){return x-y}),W=1200,H=104,svg=$('cumS');
   if(!ks.length){svg.innerHTML='';$('cumV').textContent='-';$('cumV').className='';return}
   var m0=ks[0],m1=Math.max(Math.floor(Date.now()/60000),m0+60),c=0,pts=[],mx=1;for(var i=m0;i<=m1;i++){c+=w.m[i]||0;pts.push(c);if(Math.abs(c)>mx)mx=Math.abs(c);if(i>=Math.floor(Date.now()/60000))break}
-  var span=m1-m0,zy=H/2+8,ln=pts.map(function(v,i){return (i?'L':'M')+(i/span*W).toFixed(1)+' '+(zy-v/mx*(H/2-16)).toFixed(1)}).join(' '),xe=((pts.length-1)/span*W).toFixed(1),ar=ln+' L'+xe+' '+zy+' L0 '+zy+' Z';
+  var span=m1-m0,zy=65,ln=pts.map(function(v,i){return (i?'L':'M')+(i/span*W).toFixed(1)+' '+(zy-v/mx*33).toFixed(1)}).join(' '),xe=((pts.length-1)/span*W).toFixed(1),ar=ln+' L'+xe+' '+zy+' L0 '+zy+' Z';
   svg.innerHTML='<defs><clipPath id="cuU"><rect x="0" y="0" width="'+W+'" height="'+zy+'"/></clipPath><clipPath id="cuD"><rect x="0" y="'+zy+'" width="'+W+'" height="'+(H-zy)+'"/></clipPath></defs>'+
     '<path d="'+ar+'" fill="rgba(46,189,133,.28)" clip-path="url(#cuU)"/><path d="'+ar+'" fill="rgba(246,70,93,.28)" clip-path="url(#cuD)"/>'+
     '<path d="'+ln+'" fill="none" stroke="#2ebd85" stroke-width="2" clip-path="url(#cuU)" vector-effect="non-scaling-stroke"/><path d="'+ln+'" fill="none" stroke="#f6465d" stroke-width="2" clip-path="url(#cuD)" vector-effect="non-scaling-stroke"/>'+
