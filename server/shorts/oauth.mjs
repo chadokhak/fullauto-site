@@ -3,9 +3,13 @@ import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
 const origin = "https://fullauto.kr";
-export function service(
+export function service(config, call = fetch) {
+  return createServer(handlerFor(config, call));
+}
+export function handlerFor(
   { CLIENT_ID, CLIENT_SECRET, CHANNEL_ID },
   call = fetch,
+  sessions = new Map(),
 ) {
   if (
     !CLIENT_ID?.endsWith(".apps.googleusercontent.com") ||
@@ -13,7 +17,7 @@ export function service(
     !/^UC[\w-]{22}$/.test(CHANNEL_ID || "")
   )
     throw Error("Set CLIENT_ID, CLIENT_SECRET and CHANNEL_ID");
-  const sessions = new Map();
+
   let minute = 0,
     count = 0;
   async function exchange(args) {
@@ -35,7 +39,7 @@ export function service(
     if (!t.access_token || !(t.expires_in > 300)) throw Error();
     return t;
   }
-  return createServer(async (req, res) => {
+  return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json");
     function send(code, body = {}) {
@@ -132,7 +136,7 @@ export function service(
     } catch (e) {
       send(e.status === 401 ? 401 : 503);
     }
-  });
+  };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   service(process.env).listen(Number(process.env.PORT || 8791), "127.0.0.1");
