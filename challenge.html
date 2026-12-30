@@ -86,6 +86,38 @@ em.lg,em.sh,em.res{font-weight:800;padding:2px 8px;border-radius:6px;font-size:1
  .cd .h{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px}.cd .h i{color:#8c8983;font-weight:600;font-size:11.5px}.cd .h .v{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}.cd .h .v small{display:block;font-size:11.5px}
  .cd .kv2{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-top:10px;font-size:11.5px;color:#77746e}.cd .kv2 b{display:block;color:#e9e6e0;font-weight:600;font-size:12.5px;margin-top:1px;font-variant-numeric:tabular-nums}}
 @media(max-width:400px){.brand .logo{font-size:17px}.ttl{font-size:13px}.go{padding:7px 9px;font-size:11.5px}.tabs{gap:10px;padding:0 10px}.tabs button{font-size:13.5px}.nm{font-size:10.5px;padding:4px 7px}}
+
+/* 방송 화면(tv=1): 호가창과 모의 계좌 칸을 빼고 고래 동향 · 오늘의 최대 체결 · 고래 누적 순매수를 보여 줌 */
+.wdp,.top5p,.cum{display:none}
+body.tvm .obp,body.tvm .accp{display:none}
+body.tvm .trow{grid-template-columns:minmax(0,1fr)}
+body.tvm .wrap{grid-template-columns:minmax(0,1fr) 322px}
+body.tvm .rcol{grid-template-rows:auto minmax(0,1fr) auto}
+body.tvm .wdp,body.tvm .top5p{display:flex}
+.wd{padding:13px 13px 14px}
+.wbar{display:flex;height:30px;border-radius:7px;overflow:hidden;font-size:14.5px;font-weight:800;color:#fff;background:#1c1c21}
+.wbar i{font-style:normal;background:#1f9d6b;display:flex;align-items:center;padding-left:10px;white-space:nowrap;overflow:hidden;min-width:0;transition:width .4s}
+.wbar u{text-decoration:none;background:#d8394f;flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;white-space:nowrap;overflow:hidden;min-width:0}
+.wbar.none i{display:none}.wbar.none u{background:#1c1c21;color:#8f8b84;justify-content:center;padding:0;font-size:13.5px;font-weight:700}
+.wkv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.wkv div{border:1px solid #23232a;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wkv span{font-size:12.5px;color:#8f8b84;font-weight:600}
+.wkv b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wkv .b b{color:#2ebd85}.wkv .s b{color:#f6465d}.wkv small{font-size:11.5px;color:#8f8b84;font-weight:600;margin-left:3px}
+.wnet{margin-top:8px;border:1px solid #1f6b4e;background:rgba(46,189,133,.09);border-radius:9px;padding:9px 12px;display:flex;align-items:baseline;justify-content:space-between}
+.wnet span{font-size:14px;font-weight:700;color:#d8d4cd}.wnet b{font-size:25px;font-weight:800;color:#2ebd85;font-variant-numeric:tabular-nums;white-space:nowrap}.wnet small{font-size:12px;margin-left:4px;color:#8fd9bc}
+.wnet.neg{border-color:#7a2a36;background:rgba(246,70,93,.09)}.wnet.neg b{color:#f6465d}.wnet.neg small{color:#f0a3ad}
+.wmini{margin-top:9px;display:flex;justify-content:space-between;font-size:13px;color:#8f8b84;font-weight:600}
+.wmini b{font-weight:800}.wg{color:#2ebd85}.wr{color:#f6465d}
+.t5{padding:7px 13px 10px}
+.t5 div{display:grid;grid-template-columns:24px 62px 44px 1fr;align-items:center;gap:6px;padding:6.5px 0;font-size:14.5px;border-bottom:1px solid #1b1b20;font-variant-numeric:tabular-nums}
+.t5 div:last-child{border-bottom:0}
+.t5 em{font-style:normal;width:21px;height:21px;border-radius:6px;background:#ff7a1a;color:#111;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.t5 span{color:#c9c5be;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden}.t5 b{font-weight:800}.t5 i{font-style:normal;text-align:right;font-weight:800;color:#fff;white-space:nowrap}.t5 i small{color:#8f8b84;font-size:11.5px;font-weight:600;margin-left:3px}
+.t5 p{margin:0;padding:22px 0;text-align:center;color:#77746e;font-size:13.5px;font-weight:600}
+body.tvm .cum{display:block;flex:0 0 104px;border-top:1px solid #1f1f23;position:relative}
+.cum .cl{position:absolute;left:12px;top:7px;font-size:13px;font-weight:800;color:#e9e6e0;z-index:2;white-space:nowrap}.cum .cl b{margin-left:8px;font-variant-numeric:tabular-nums}.cum .cl span{margin-left:10px;font-size:11.5px;font-weight:600;color:#77746e}
+.cum svg{position:absolute;left:0;top:0;width:100%;height:100%}
 </style></head><body>
 <div class="gate" id="gate">
  <div class="gbox"><a class="logo" href="/">FULL<b>AUTO</b></a><h1>풀오토 모의투자<br><em>14일 체험</em></h1>
@@ -109,7 +141,7 @@ em.lg,em.sh,em.res{font-weight:800;padding:2px 8px;border-radius:6px;font-size:1
  <div class="wrap">
   <div class="lcol">
    <div class="trow">
-    <div class="pn chp"><div class="ph"><span id="cNm">-</span><div class="tf" id="tfs"></div></div><iframe id="fCh" title="실시간 차트" loading="eager"></iframe></div>
+    <div class="pn chp"><div class="ph"><span id="cNm">-</span><div class="tf" id="tfs"></div></div><iframe id="fCh" title="실시간 차트" loading="eager"></iframe><div class="cum"><div class="cl">고래 누적 순매수<b id="cumV">-</b><span>오늘 · 화면을 켠 뒤부터</span></div><svg id="cumS" viewBox="0 0 1200 104" preserveAspectRatio="none"></svg></div></div>
     <div class="pn obp"><div class="ph">호가창<span class="sub">바이낸스 선물</span></div>
      <div class="obh"><span>가격(USDT)</span><span>수량(USDT)</span></div>
      <div class="obs"><div id="obA"></div><div class="mid"><b id="obM">-</b><span id="obSp"></span></div><div id="obB"></div><div class="obfs"><div class="obf"><span>펀딩비</span><b id="fd2">-</b></div><div class="obf"><span>남은 시간</span><b id="fdT">-</b></div></div></div></div>
@@ -118,11 +150,16 @@ em.lg,em.sh,em.res{font-weight:800;padding:2px 8px;border-radius:6px;font-size:1
     <div class="tw" id="tw"></div></div>
   </div>
   <div class="rcol">
+   <div class="pn wdp"><div class="ph">고래 동향<span class="sub">최근 5분</span></div><div class="wd"><div class="wbar none" id="wBar"><i id="wB"></i><u id="wS">큰 체결을 기다리는 중입니다</u></div>
+    <div class="wkv"><div class="b"><span>대형 매수</span><b id="wBv">-</b></div><div class="s"><span>대형 매도</span><b id="wSv">-</b></div></div>
+    <div class="wnet" id="wNb"><span>순매수</span><b id="wN">-</b></div>
+    <div class="wmini"><span>15분 <b id="w15">-</b></span><span>1시간 <b id="w60">-</b></span></div></div></div>
    <div class="pn accp"><div class="ph">모의 계좌<span class="sub">지금 계좌 그대로</span></div><div class="acc"><div class="cap">총 잔고</div><div class="big"><span id="eq">-</span> <small>USDT</small></div><div class="up" id="eqd">&nbsp;</div>
     <div class="rows"><div class="tvx">시작 금액<b id="a0">-</b></div><div class="tvx">주문 가능<b id="a1">-</b></div><div class="tvx">사용 중 증거금<b id="a2">-</b></div><div>확정 손익<b id="a3">-</b></div><div>보유 중 손익<b id="a4">-</b></div><div>매매<b id="a5">-</b></div><div>승률<b id="a6">-</b></div></div>
     <div class="sw" id="sw"><u></u><i id="swT">완전자동 켜짐</i><span id="dayN"></span></div>
     <div class="lsb"><div class="lg"><b id="mL">롱 -</b><span>실시간 롱 비율</span></div><div class="sh"><b id="mS">숏 -</b><span>실시간 숏 비율</span></div></div></div></div>
    <div class="pn whp"><div class="ph">고래 체결<span class="sub">10만 USDT 이상</span><button type="button" class="sdb" id="sd" role="switch" aria-checked="false">효과음<u></u></button></div><iframe id="fWh" title="고래 체결" loading="lazy"></iframe></div>
+   <div class="pn top5p"><div class="ph">오늘의 최대 체결<span class="sub">5건</span></div><div class="t5" id="t5"><p>큰 체결을 기다리는 중입니다</p></div></div>
   </div>
  </div>
  <div class="sdn" id="sdn" hidden>소리가 막혀 있습니다 · 화면을 한 번 눌러 주세요</div>
@@ -180,7 +217,8 @@ function setSym(k,force){
   btns($('syms'),Object.keys(SY).map(function(x){return [x,cn(x)]}),sym,function(x){setSym(x)});
   btns($('tfs'),TF,tf,function(x){tf=x;setSym(sym,true)});
   $('cNm').textContent=cn(sym)+' '+sym+' / USDT';
-  $('fCh').src='/live.html?v=11&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=11&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
+  wdraw();
+  $('fCh').src='/live.html?v=12&em=chart&c='+sym+'&tf='+tf+(TV?'&bs=8&nobox=1&rtx=1&dot=0.65&lock=1':'');$('fWh').src='/live.html?v=12&em=whale&c='+sym+(snd?'&snd=1':'')+(TV?'&big=1&loud=1&wt=1':''); // v= 는 끼워 넣는 화면을 고칠 때마다 올림 (옛 화면이 남지 않게)
   fundT=0;$('mL').textContent='롱 -';$('mS').textContent='숏 -';['px','hi','lo','fd','fd2','fdT','obM'].forEach(function(i){$(i).firstChild?$(i).firstChild.nodeValue='-':$(i).textContent='-'});$('obSp').textContent='';
   feed();ratio();sendPos()}
 function feed(){ // 호가 변동분과 체결가는 받는 주소가 서로 다름
@@ -278,6 +316,36 @@ function render(){
 function sdBtn(){$('sd').className='sdb'+(snd?' on':'');$('sd').setAttribute('aria-checked',snd?'true':'false');$('sdn').hidden=!(snd&&sndSt&&sndSt!=='running')}
 function wake(){try{$('fWh').contentWindow.postMessage({fa:'wake'},location.origin)}catch(e){}}
 window.addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d||d.fa!=='sndState')return;sndSt=d.state||'';sdBtn()});
+// 방송 화면: 고래 체결 칸이 보내 주는 큰 체결(10만 USDT 이상)을 종목별로 모아 고래 동향 · 오늘의 최대 체결 · 누적 순매수를 그림
+// 오늘의 최대 체결과 분 단위 순매수는 이 브라우저에 적어 두어 새로 고침해도 오늘 것은 이어짐 (화면을 켜 둔 동안 들어온 체결만 셈)
+var WH={};
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function kday(t){var d=new Date(t+9*3600e3);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
+function wget(k){var day=kday(Date.now()),w=WH[k];if(!w||w.day!==day){w={day:day,list:(w&&w.list)||[],top:[],m:{}};try{var o=JSON.parse(localStorage.getItem('faWh_'+k)||'null');if(o&&o.day===day){w.top=(o.top||[]).slice(0,5);w.m=o.m||{}}}catch(e){}WH[k]=w}return w}
+function wsave(k){try{var w=WH[k];localStorage.setItem('faWh_'+k,JSON.stringify({day:w.day,top:w.top,m:w.m}))}catch(e){}}
+function wamt(v){v=Math.abs(v);if(v>=1e8)return (v/1e8).toFixed(v>=1e9?0:1)+'억';if(v>=1e4)return Math.round(v/1e4).toLocaleString('en-US')+'만';return Math.round(v).toLocaleString('en-US')}
+function wadd(d){if(!SY[d.sym])return;var v=+d.v,t=+d.t,now=Date.now();if(!(v>0))return;if(!(t>now-600000&&t<now+60000))t=now;var w=wget(d.sym),b=!!d.buy;
+  w.list.push({t:t,b:b,v:v});w.top.push({t:t,b:b,v:v,ex:String(d.ex||'').slice(0,8)});w.top.sort(function(x,y){return y.v-x.v});if(w.top.length>5)w.top.length=5;
+  var mi=Math.floor(t/60000);w.m[mi]=Math.round((w.m[mi]||0)+(b?v:-v));wsave(d.sym);if(d.sym===sym)wdraw()}
+function wsum(w,ms){var n=Date.now()-ms,b=0,s=0;for(var i=0;i<w.list.length;i++){var x=w.list[i];if(x.t<n)continue;if(x.b)b+=x.v;else s+=x.v}return [b,s]}
+function wdom(a){var t=a[0]+a[1];if(!t)return '-';var p=Math.round(a[0]/t*100);return p>=50?'<span class="wg">매수 '+p+'%</span>':'<span class="wr">매도 '+(100-p)+'%</span>'}
+function wdraw(){if(!TV)return;var w=wget(sym),lim=Date.now()-3600e3;while(w.list.length&&w.list[0].t<lim)w.list.shift();
+  var a=wsum(w,300e3),t=a[0]+a[1],U='<small>USDT</small>';
+  if(!t){$('wBar').className='wbar none';$('wS').textContent=w.list.length?'최근 5분 큰 체결 없음':'큰 체결을 기다리는 중입니다'}
+  else{var p=Math.round(a[0]/t*100);$('wBar').className='wbar';$('wB').style.width=Math.min(100,Math.max(0,p))+'%';$('wB').textContent=p>=18?'매수 '+p+'%':'';$('wS').textContent=100-p>=18?'매도 '+(100-p)+'%':''}
+  $('wBv').innerHTML=wamt(a[0])+U;$('wSv').innerHTML=wamt(a[1])+U;var n=a[0]-a[1];$('wN').innerHTML=(n>=0?'+':'−')+wamt(n)+U;$('wNb').className='wnet'+(n<0?' neg':'');
+  $('w15').innerHTML=wdom(wsum(w,900e3));$('w60').innerHTML=wdom(wsum(w,3600e3));
+  $('t5').innerHTML=w.top.length?w.top.map(function(x,i){return '<div><em>'+(i+1)+'</em><span>'+esc(x.ex)+'</span><b class="'+(x.b?'wg':'wr')+'">'+(x.b?'매수':'매도')+'</b><i>'+wamt(x.v)+U+'</i></div>'}).join(''):'<p>큰 체결을 기다리는 중입니다</p>';
+  var ks=Object.keys(w.m).map(Number).sort(function(x,y){return x-y}),W=1200,H=104,svg=$('cumS');
+  if(!ks.length){svg.innerHTML='';$('cumV').textContent='-';$('cumV').className='';return}
+  var m0=ks[0],m1=Math.max(Math.floor(Date.now()/60000),m0+60),c=0,pts=[],mx=1;for(var i=m0;i<=m1;i++){c+=w.m[i]||0;pts.push(c);if(Math.abs(c)>mx)mx=Math.abs(c);if(i>=Math.floor(Date.now()/60000))break}
+  var span=m1-m0,zy=H/2+8,ln=pts.map(function(v,i){return (i?'L':'M')+(i/span*W).toFixed(1)+' '+(zy-v/mx*(H/2-16)).toFixed(1)}).join(' '),xe=((pts.length-1)/span*W).toFixed(1),ar=ln+' L'+xe+' '+zy+' L0 '+zy+' Z';
+  svg.innerHTML='<defs><clipPath id="cuU"><rect x="0" y="0" width="'+W+'" height="'+zy+'"/></clipPath><clipPath id="cuD"><rect x="0" y="'+zy+'" width="'+W+'" height="'+(H-zy)+'"/></clipPath></defs>'+
+    '<path d="'+ar+'" fill="rgba(46,189,133,.28)" clip-path="url(#cuU)"/><path d="'+ar+'" fill="rgba(246,70,93,.28)" clip-path="url(#cuD)"/>'+
+    '<path d="'+ln+'" fill="none" stroke="#2ebd85" stroke-width="2" clip-path="url(#cuU)" vector-effect="non-scaling-stroke"/><path d="'+ln+'" fill="none" stroke="#f6465d" stroke-width="2" clip-path="url(#cuD)" vector-effect="non-scaling-stroke"/>'+
+    '<line x1="0" x2="'+W+'" y1="'+zy+'" y2="'+zy+'" stroke="#55524d" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>';
+  $('cumV').textContent=(c>=0?'+':'−')+wamt(c)+' USDT';$('cumV').className=c>=0?'wg':'wr'}
+if(TV){window.addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||!d||d.fa!=='whale')return;wadd(d)});setInterval(wdraw,5000)}
 ['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,function(){if(snd)wake()},true)});
 snd=TV?!/[?&]snd=0/.test(location.search):ls('faSnd')==='1';sdBtn();
 $('sd').onclick=function(){snd=!snd;if(!snd)sndSt='';if(!TV)ls('faSnd',snd?'1':'0');sdBtn();try{$('fWh').contentWindow.postMessage({fa:'snd',on:snd},location.origin)}catch(e){}gev('sound_'+(snd?'on':'off'))};
