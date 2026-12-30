@@ -215,7 +215,7 @@
   <body>
     <main>
       <header>
-        <h1><em>FULLAUTO</em>　쇼츠 스튜디오</h1>
+        <h1><em>FULLAUTO</em>　쇼츠 스튜디오 · 24H</h1>
         <span id="status" role="status">시작 전</span>
       </header>
       <article>
@@ -230,7 +230,7 @@
             </div>
             <progress value="0" max="1" id="bar"></progress
             ><small id="state"
-              >체결 전 15초 → 체결 후 5분 → 세로 영상 22초</small
+              >체결 전 15초 → 체결 후 30초 → 세로 영상 22초</small
             >
             <p id="warn"></p>
             <div id="log"></div>
@@ -238,7 +238,7 @@
           <section>
             <div class="row">
               <h2>완성 영상</h2>
-              <small id="count">이번 실행 0편</small>
+              <small id="count">오늘 0편</small>
             </div>
             <video
               id="player"
@@ -263,22 +263,10 @@
               전송합니다. 영상에 포함된 음원도 함께 올라갑니다. 원본 음원 파일은
               전송하지 않습니다.</small
             >
-            <details>
-              <summary>처음 연결하는 방법</summary>
-              <p>
-                Google Cloud에서 YouTube Data API v3를 사용 설정하고 웹
-                애플리케이션용 OAuth 클라이언트를 만드세요. 승인된 JavaScript
-                원본에 <b>https://fullauto.kr</b>을 등록하세요. 테스트 상태라면
-                사용할 계정을 테스트 사용자로 등록하세요.
-              </p>
-              <small
-                >클라이언트 ID만 입력하세요. 비밀번호나 클라이언트 보안 비밀은
-                입력하지 마세요. 녹화 전에 Google 계정을 연결하세요. 로그인은
-                팝업에서만 진행합니다. 연결 정보는 이 창에서만 사용하고, 중복
-                방지용 채널·체결·영상 ID는 이 브라우저에 보관하며, 30일이 지난
-                기록은 다음 전송 시 정리합니다.</small
-              >
-            </details>
+            <p>
+              자동 갱신 연결이 설정된 경우 이 창에서 인증 만료 전에 갱신합니다.
+              테스트 모드에서는 7일 후 재승인이 필요합니다.
+            </p>
             <fieldset id="ytConfig">
               <label
                 >Google 웹 클라이언트 ID<input
@@ -316,8 +304,8 @@
             <div id="ytJobs"></div>
             <small
               >전송은 한 편씩 진행하며 평균 약 0.5 Mbps를 목표로 합니다. 창을
-              닫으면 대기 목록이 사라집니다. 인증 만료 시 같은 채널로 다시
-              연결하고 전송을 켜 주세요. 이미 전송된 영상은 연결 해제로 삭제되지
+              닫으면 대기 목록이 사라집니다. 인증이 취소되면 같은 채널로 다시
+              연결하세요. 이미 전송된 영상은 연결 해제로 삭제되지
               않습니다.</small
             >
           </section>
@@ -325,6 +313,15 @@
         <section>
           <h2>자동 제작 설정</h2>
           <fieldset id="settings">
+            <p>
+              연속 운영을 선택하면 한국 시간 자정에 제작 한도가 초기화됩니다.
+            </p>
+            <label
+              >제작 방식<select id="continuous">
+                <option value="once">한도 도달 후 종료</option>
+                <option value="daily">연속 운영 · 매일 자동 재개</option>
+              </select></label
+            >
             <div class="pair">
               <label
                 >종목<select id="sym">
@@ -335,12 +332,12 @@
                 </select></label
               >
               <label
-                >실행당 최대 편수<input
+                >하루 최대 편수<input
                   type="number"
                   id="limit"
                   min="1"
                   max="50"
-                  value="3"
+                  value="1"
               /></label>
             </div>
             <label
@@ -349,13 +346,13 @@
                 type="number"
                 min="10"
                 max="100000"
-                value="100"
+                value="30"
             /></label>
             <label
               >체결 이후 추적 시간<select id="duration">
                 <option value="300">5분</option>
                 <option value="60">1분</option>
-                <option value="30">30초</option>
+                <option value="30" selected>30초</option>
               </select></label
             >
             <label
@@ -382,7 +379,7 @@
           <p>
             송출과 별개로 이 창에서만 처리합니다. PC용 Chrome 또는 Edge에서 다른
             창에 가리지 않도록 열어 두세요. 최소화하거나 탭을 바꾸면 진행 중인
-            녹화가 취소됩니다.
+            녹화가 취소되며 화면 복귀 후 새 체결부터 감시합니다.
           </p>
           <small
             >거래소별 0.25초 동안 같은 방향의 체결을 합산합니다. 한 번에 한 건만
@@ -406,6 +403,13 @@
         usd = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 0 }),
         clock = (t) => new Date(t + 32400000).toISOString().slice(11, 19),
         sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      $("duration").onchange = () =>
+        status(
+          "시작 전",
+          "체결 전 15초 → 체결 후 " +
+            $("duration").selectedOptions[0].text +
+            " → 세로 영상 22초",
+        );
       let run = null,
         folder = null,
         urls = [];
@@ -459,11 +463,14 @@
       $("stop").onclick = () =>
         finish(run, "제작을 중지했습니다. 완성된 파일은 유지됩니다.");
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden && run)
-          finish(
-            run,
-            "화면이 숨겨져 중지했습니다. 창을 다시 열고 시작해 주세요.",
-          );
+        if (!run) return;
+        if (document.hidden) {
+          if (run.rendering) run.discard = true;
+          else reset(run, "창이 숨겨져 감시가 일시 정지됐습니다.");
+        } else {
+          run.audio?.resume().catch(() => {});
+          note("화면 복귀 · 감시 자동 재개");
+        }
       });
       function resize() {
         if (run?.frame)
@@ -492,13 +499,15 @@
           offset: +$("offset").value,
           frames: [],
           count: 0,
+          day: day(),
+          daily: $("continuous").value === "daily",
           last: 0,
           folder,
         });
         $("settings").disabled = true;
         $("start").disabled = true;
         $("stop").disabled = false;
-        $("count").textContent = "이번 실행 0편";
+        $("count").textContent = "오늘 0편";
         warn("");
         status("준비 중", "영상 형식과 음원을 확인합니다.");
         try {
@@ -541,6 +550,8 @@
                 subtree: true,
                 characterData: true,
               });
+              clearInterval(r.timer);
+              r.loaded = now();
               r.timer = setInterval(() => sample(r), 333);
               status("연결 중", "실시간 가격과 캔들을 기다립니다.");
             } catch {
@@ -604,9 +615,36 @@
         );
       });
       async function sample(r) {
-        if (run !== r || r.busy || r.rendering) return;
+        if (run !== r || r.busy || r.rendering || document.hidden) return;
+        if (r.daily && r.day !== day()) {
+          r.day = day();
+          r.count = 0;
+          $("count").textContent = "오늘 0편";
+          note("새 날짜 · 감시 재개");
+        }
+        if (r.count >= r.max) {
+          r.ready = false;
+          status("일일 한도", "한국 시간 자정에 감시를 재개합니다.");
+          return;
+        }
+        if (!r.event && yt.paused()) {
+          r.frames = [];
+          r.ready = false;
+          status(
+            "전송 대기",
+            "전송 상태를 확인하세요. 정상화되면 감시를 재개합니다.",
+          );
+          return;
+        }
         const t = now(),
           prev = r.frames.at(-1);
+        if (t - Math.max(r.loaded, r.last) > 90000) {
+          reset(r, "가격 수신 지연 · 차트 재연결 중");
+          r.loaded = t;
+          r.observer?.disconnect();
+          r.frame.src = r.frame.src;
+          return;
+        }
         if (t - r.last > 5000 || (prev && t - prev.t > 2200)) {
           r.ready = false;
           reset(r, "가격 수신 또는 캡처 지연 · 새 데이터로 다시 준비합니다.");
@@ -645,7 +683,7 @@
             c.toBlob(resolve, "image/jpeg", 0.94),
           );
           if (!blob) throw Error("화면 저장 실패");
-          if (run !== r) return;
+          if (run !== r || document.hidden) return;
           r.frames.push({ t, price, blob });
           $("quote").textContent =
             r.sym + " / USDT   " + price + "  ·  " + clock(t);
@@ -676,21 +714,29 @@
               elapsed / r.period,
             );
             if (elapsed >= r.period) {
+              r.discard = false;
               r.rendering = true;
               const video = await render(r);
-              if (run === r) await save(r, video);
+              if (run === r && !r.discard && !document.hidden)
+                await save(r, video);
               if (run === r) {
                 r.frames = [];
                 r.event = null;
                 r.ready = false;
                 r.rendering = false;
-                if (r.count >= r.max)
+                if (r.count >= r.max && !r.daily)
                   finish(r, "설정한 편수를 모두 제작했습니다.");
+                else if (r.count >= r.max)
+                  status("일일 한도", "한국 시간 자정에 감시를 재개합니다.");
               }
             }
           }
         } catch (e) {
-          finish(r, "제작 중단 · " + e.message);
+          if (r.discard) {
+            r.rendering = false;
+            r.discard = false;
+            reset(r, "화면이 숨겨져 새 체결을 기다립니다.");
+          } else finish(r, "제작 중단 · " + e.message);
         } finally {
           r.busy = false;
         }
@@ -833,6 +879,7 @@
           while (run === r) {
             const s = (performance.now() - start) / 1000;
             if (s >= 22) break;
+            if (r.discard) throw Error("화면 숨김");
             if (error) throw error;
             const target =
               d.at +
@@ -909,7 +956,7 @@
           URL.revokeObjectURL(urls.pop());
           $("clips").lastChild.remove();
         }
-        $("count").textContent = "이번 실행 " + ++r.count + "편";
+        $("count").textContent = "오늘 " + ++r.count + "편";
         note("편집 완료 · " + name);
         try {
           yt.enqueue(r, blob);
@@ -933,6 +980,7 @@
       const yt = (() => {
         const api = "https://www.googleapis.com/youtube/v3/",
           scope = "https://www.googleapis.com/auth/youtube.force-ssl";
+        let supervised = false;
         const jobs = [],
           block = 256 * 1024;
         let account = null,
@@ -959,15 +1007,20 @@
               ") · " +
               (account.listName || "재생목록 미지정") +
               " · " +
-              clock(account.until) +
-              " KST 인증 만료 예정"
+              (account.sid
+                ? "자동 갱신 · 다음 확인 " +
+                  clock(account.until - 240000) +
+                  " KST"
+                : clock(account.until) + " KST 인증 만료 예정")
             : "연결된 채널 없음";
         };
         function disconnect(reason) {
           ++session;
+          release(account || candidate);
           active = false;
           loading = false;
           account = null;
+          candidate = null;
           clearTimeout(timer);
           attempt?.abort();
           controls();
@@ -987,12 +1040,16 @@
                 "youtube.com",
                 "www.youtube.com",
                 "music.youtube.com",
+                "studio.youtube.com",
                 "m.youtube.com",
                 "youtu.be",
               ].includes(u.hostname)
             )
               throw Error("YouTube 재생목록 주소를 입력해 주세요.");
-            id = u.searchParams.get("list") || "";
+            id =
+              u.searchParams.get("list") ||
+              u.pathname.match(/^\/playlist\/([\w-]+)/)?.[1] ||
+              "";
           }
           if (!/^PL[\w-]{8,80}$/.test(id))
             throw Error(
@@ -1036,7 +1093,97 @@
               .requestAccessToken({ prompt: "select_account" });
           });
         }
-        async function request(a, url, opts = {}) {
+
+        // Set only to a verified, operator-controlled HTTPS service during deployment.
+        const authBase = "";
+        let candidate = null;
+        async function apiAuth(path, body) {
+          const res = await fetch(authBase + "/" + path, {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "FullAuto",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+            credentials: "omit",
+            redirect: "error",
+            cache: "no-store",
+            referrerPolicy: "no-referrer",
+            signal: AbortSignal.timeout(30000),
+          });
+          if (!res.ok)
+            throw Object.assign(
+              Error(
+                res.status === 409
+                  ? "Google에서 갱신 권한을 받지 못했습니다."
+                  : res.status === 403
+                    ? "차독 채널과 연결 주소를 확인해 주세요."
+                    : "인증 서버 연결을 확인해 주세요.",
+              ),
+              { status: res.status },
+            );
+          return res.json();
+        }
+        function release(a) {
+          if (a?.sid) apiAuth("logout", { sid: a.sid }).catch(() => {});
+        }
+        async function login(client, serial) {
+          if (!authBase) return oauth(client);
+          const code = await new Promise((ok, fail) => {
+            const error = () =>
+              fail(Error("Google 계정 연결이 취소되었습니다."));
+            google.accounts.oauth2
+              .initCodeClient({
+                client_id: client,
+                scope,
+                ux_mode: "popup",
+                select_account: true,
+                include_granted_scopes: false,
+                callback: (r) => (r.code ? ok(r.code) : error()),
+                error_callback: error,
+              })
+              .requestCode();
+          });
+          if (session !== serial) throw Error("중지");
+          const r = await apiAuth("login", { code, client });
+          if (!r.sid || !r.token || !(r.ttl > 300))
+            throw Error("갱신 연결을 확인하세요.");
+          return { sid: r.sid, token: r.token, until: now() + r.ttl * 1000 };
+        }
+        function plan(a, delay = Math.max(10000, a.until - now() - 240000)) {
+          clearTimeout(timer);
+          timer = setTimeout(async () => {
+            if (a !== account) return;
+            try {
+              await renew(a);
+            } catch (e) {
+              if (a !== account) return;
+              if (e.status === 401 || e.status === 403)
+                return disconnect(
+                  "인증이 해제됐습니다. Google 계정을 다시 연결하세요.",
+                );
+              message("갱신 지연 · 30초 후 재시도합니다.");
+              plan(a, 30000);
+            }
+          }, delay);
+        }
+        function renew(a, force = false) {
+          if (a.pending) return a.pending;
+          return (a.pending = (async () => {
+            const t = await apiAuth("renew", { sid: a.sid });
+            if (a.session !== session || !t.token) throw Error("인증 중지");
+            a.token = t.token;
+            a.until = now() + t.ttl * 1000;
+            if (account === a) {
+              plan(a);
+              controls();
+              note("Google 인증 자동 갱신 완료");
+            }
+          })().finally(() => (a.pending = null)));
+        }
+        async function request(a, url, opts = {}, retried = false) {
+          if (a.sid && a.session === session && now() > a.until - 90000)
+            await renew(a);
           if (a.session !== session || now() > a.until - 15000)
             throw Error("인증이 만료됐습니다. 다시 연결해 주세요.");
           const target = new URL(url);
@@ -1059,6 +1206,10 @@
               headers: { ...opts.headers, Authorization: "Bearer " + a.token },
             });
             if (a.session !== session) throw Error("전송 중지");
+            if (a.sid && res.status === 401 && !retried) {
+              await renew(a, true);
+              return request(a, url, opts, true);
+            }
             if (!res.ok && res.status !== 308) {
               const err = Error(
                 res.status === 401
@@ -1102,6 +1253,7 @@
               "웹 애플리케이션용 Google 클라이언트 ID가 필요합니다.",
             );
           const serial = ++session;
+          candidate = null;
           loading = true;
           controls();
           message("계정과 재생목록을 확인합니다.");
@@ -1119,8 +1271,12 @@
                 return;
               }
             }
-            const a = { ...(await oauth(id)), session: serial, list };
-            if (serial !== session) return;
+            const a = { ...(await login(id, serial)), session: serial, list };
+            if (serial !== session) {
+              release(a);
+              return;
+            }
+            candidate = a;
             const channels = await data(a, "channels?part=snippet&mine=true");
             if (channels.items?.length !== 1)
               throw Error("업로드할 채널 한 개를 선택해 주세요.");
@@ -1140,16 +1296,23 @@
             }
             if (serial !== session) return;
             account = a;
-            timer = setTimeout(
-              () =>
-                disconnect("Google 인증이 만료됐습니다. 다시 연결해 주세요."),
-              Math.max(0, a.until - now() - 20000),
-            );
+            candidate = null;
+            if (a.sid) plan(a);
+            else
+              timer = setTimeout(
+                () =>
+                  disconnect("Google 인증이 만료됐습니다. 다시 연결해 주세요."),
+                Math.max(0, a.until - now() - 20000),
+              );
+
             message(
               "채널명과 재생목록을 확인한 뒤 자동 업로드를 켜 주세요. 이전 대기 영상은 같은 채널과 목록인 경우에만 이어집니다.",
             );
           } catch (e) {
-            if (serial === session) message(e.message);
+            if (serial === session) {
+              release(candidate);
+              message(e.message);
+            }
           } finally {
             if (serial === session) {
               loading = false;
@@ -1161,6 +1324,7 @@
         $("ytEnable").onclick = () => {
           if (!account || busy) return;
           active = true;
+          supervised = true;
           controls();
           message(
             "새 완성 영상을 비공개로 전송합니다. 전송 중 창을 닫지 마세요.",
@@ -1361,7 +1525,7 @@
           );
         }
         async function pump() {
-          if (busy || !active || !account) return;
+          if (busy || !active || !account || account.retry) return;
           const a = account;
           busy = true;
           controls();
@@ -1388,8 +1552,14 @@
                   if (active && account === a) await send(a, j);
                 },
               );
+              a.failures = 0;
               j.running = false;
               j.remove.disabled = false;
+              while (jobs.filter((x) => x.done).length > 10) {
+                const old = jobs.find((x) => x.done);
+                old.row.remove();
+                jobs.splice(jobs.indexOf(old), 1);
+              }
             }
           } catch (e) {
             if (j) {
@@ -1402,12 +1572,30 @@
               );
             }
             if (account === a) {
+              if (
+                (e.name === "TypeError" ||
+                  e.name === "TimeoutError" ||
+                  e.name === "AbortError" ||
+                  e.status >= 500 ||
+                  e.status === 429) &&
+                (a.failures || 0) < 8
+              ) {
+                a.failures = (a.failures || 0) + 1;
+                const delay = Math.min(300, 5 * 2 ** a.failures);
+                message("일시적 오류 · " + delay + "초 후 전송 재시도");
+                a.retry = true;
+                setTimeout(() => {
+                  a.retry = false;
+                  if (account === a && active) pump();
+                }, delay * 1000);
+                return;
+              }
               active = false;
               const msg =
                 (e.name === "TypeError"
                   ? "네트워크 또는 Google API 연결을 확인하세요."
                   : e.message) +
-                " 자동 전송을 중지했습니다. 로컬 제작은 계속됩니다.";
+                " 자동 전송을 중지했습니다. 감시를 일시 정지합니다.";
               if (e.status === 401 || now() > a.until - 20000) disconnect(msg);
               else message(msg);
             }
@@ -1416,7 +1604,15 @@
             controls();
           }
         }
-        return { enqueue };
+        return {
+          enqueue,
+          paused: () =>
+            supervised &&
+            (!active ||
+              !account ||
+              account.retry ||
+              jobs.filter((j) => !j.done).length >= 4),
+        };
       })();
     </script>
   </body>
