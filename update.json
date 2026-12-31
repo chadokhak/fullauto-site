@@ -1,12 +1,12 @@
 {
-  "version": "v1.87",
-  "date": "2026.12.30",
+  "version": "v1.91",
+  "date": "2026.12.31",
   "notes": [
     "UI 관련 편의성 개편"
   ],
   "web_notes": [
     "UI 관련 편의성 개편"
   ],
-  "file": "fullauto_v1.87.exe",
-  "tag": "v1.87"
+  "file": "fullauto_v1.91.exe",
+  "tag": "v1.91"
 }
